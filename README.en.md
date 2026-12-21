@@ -1,8 +1,24 @@
-# Antigravity Korean UI
+# Antigravity WOW
 
-A community Korean UI patch for the Windows Antigravity desktop app. **0.3.2 translates native conversation context menus and their Copy/Split submenus.** Compatible updates are checked once when the Korean shortcut is used, with no resident monitoring. Includes 3,352 exact translations and 368 dynamic patterns. Reviewed originals: **App 2.35.0 and 2.35.2, Windows 11 x64**. Native conversation menus were also checked on App 2.36.0 through the identical-module compatibility path. [Validation](VALIDATION-v0.3.2.md) · [Menu verification](VALIDATION-native-context-20261129.md) · [Attribution](NOTICE.md)
+Antigravity WOW is a build-pinned, reversible patch toolkit for Google Antigravity. It combines the Linux `wow-agy` runtime, a Windows native Guardian patch, an additive security-research prompt overlay, and the downstream Korean UI patch. Unknown versions and hashes are rejected.
 
-## Manual installation
+The project changes local client behavior only. It does not change Google service policy, model entitlements, or quotas. Browser, credential, and network protections are outside the native patch scope.
+
+This repository started from `kimyoohan/antigravity-korean-ui`. It retains 3,352 exact Korean UI translations and 368 dynamic patterns while adding reviewed CLI and native patching tools. See the [r3 validation](VALIDATION-r3.md), [Korean UI verification](VALIDATION-native-context-20261129.md), and [attribution](NOTICE.md).
+
+## Linux CLI
+
+The reviewed target is Antigravity CLI 1.5.30 for Linux amd64. The installer preserves the official `agy` binary and creates a versioned private runtime whose full source hash and Go symbols are checked before 11 bytes across three Guardian functions are changed.
+
+```bash
+./install-wow-agy.sh
+wow-agy login
+wow-agy
+```
+
+`wow-agy` defaults to `gemini-4-neon-high` and `--dangerously-skip-permissions`. Disable the permission shortcut with `WOW_AGY_YOLO=0`. Account model availability and server-side policy remain unchanged.
+
+## Windows installation
 
 Install Python 3.10 or newer. Finish ongoing work, close Antigravity and run from this repository folder:
 

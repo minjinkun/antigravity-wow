@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 - 2026-12-14
+
+- Linux amd64 Antigravity CLI 1.5.30용 해시 고정 ELF/Go `pclntab` 패치를 추가했습니다.
+- 공식 `agy`를 보존하고 버전별 전용 사본만 실행하는 `wow-agy` 런처를 추가했습니다.
+- Google AI Pro 로그인과 네이티브 `/model` 선택을 유지하면서 Gemini 4 Neon High를 기본값으로 지정했습니다.
+- CLI 전용 설치·상태 확인·복원 스크립트와 회귀 검사를 추가했습니다.
+
+## 2.37.0-r3 — 2026-12-01
+
+- Add the reviewed Antigravity App 2.37.0 ASAR and language-server fingerprints.
+- Patch only `PolicyGuardianEnabled`, `agent_monitoring.isMonitorEnabled`, and
+  `Guardian.FailOpenOnError`: three Go functions and 11 changed bytes.
+- Keep permission, sandbox, browser, credential, network-redaction, and desktop
+  policy implementations unchanged.
+- Install the cybersecurity guidance as an additive global `always_on` rule;
+  preserve the current Antigravity base prompt.
+- Move the Turbo/unrestricted permission profile to separate opt-in scripts.
+- Verify 35 Python regressions and 22 JavaScript localization checks against the
+  reviewed local originals without installing the candidate.
+
 ## 0.3.2 — 2026-11-29
 
 - Translate native conversation context menus, including Copy and Split submenus,

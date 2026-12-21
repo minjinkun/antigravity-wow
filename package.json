@@ -1,10 +1,10 @@
 {
-  "name": "antigravity-korean-ui-checks",
-  "version": "0.3.2",
+  "name": "antigravity-wow-checks",
+  "version": "0.4.0",
   "private": true,
-  "description": "Development-only checks for the Korean UI patch",
+  "description": "Development-only checks for the Antigravity WOW patch toolkit",
   "scripts": {
-    "test": "python tests/run_checks.py"
+    "test": "node -e \"const {spawnSync}=require('node:child_process'); const python=process.platform==='win32'?'python':'python3'; const result=spawnSync(python,['tests/run_checks.py'],{stdio:'inherit'}); process.exit(result.status ?? 1)\""
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+action="${1:-install}"
+source_binary="${AGY_BINARY:-$(command -v agy || true)}"
+if [[ -z "$source_binary" ]]; then
+    source_binary="$HOME/.local/bin/agy"
+fi
+runtime="${WOW_AGY_RUNTIME:-$HOME/.local/libexec/wow-agy-1.5.30-54665b3dac74/agy}"
+launcher="$HOME/.local/bin/wow-agy"
+
+case "$action" in
+    install)
+        python3 "$root/cli_patch.py" audit --agy "$source_binary" --runtime "$runtime"
+        python3 "$root/cli_patch.py" prepare --agy "$source_binary" --runtime "$runtime"
+        python3 "$root/cli_patch.py" install --agy "$source_binary" --runtime "$runtime"
+        python3 "$root/prompt_overlay.py" apply --home "$HOME"
+        install -d "$(dirname -- "$launcher")"
+        install -m 0755 "$root/wow-agy" "$launcher"
+        printf '설치 완료: %s\n' "$launcher"
+        printf 'Google 로그인: wow-agy login\n'
+        printf '실행: wow-agy  (기본 모델: gemini-4-neon-high)\n'
+        ;;
+    status)
+        python3 "$root/cli_patch.py" status --agy "$source_binary" --runtime "$runtime"
+        python3 "$root/prompt_overlay.py" status --home "$HOME"
+        if [[ -f "$launcher" ]] && cmp -s "$root/wow-agy" "$launcher"; then
+            printf '{"launcherInstalled": true, "launcher": "%s"}\n' "$launcher"
+        else
+            printf '{"launcherInstalled": false, "launcher": "%s"}\n' "$launcher"
+        fi
+        ;;
+    restore)
+        python3 "$root/cli_patch.py" restore --agy "$source_binary" --runtime "$runtime"
+        python3 "$root/prompt_overlay.py" restore --home "$HOME"
+        if [[ -e "$launcher" ]]; then
+            if ! cmp -s "$root/wow-agy" "$launcher"; then
+                printf 'wow-agy 실행기가 설치 후 변경되어 삭제하지 않았습니다: %s\n' "$launcher" >&2
+                exit 1
+            fi
+            rm -- "$launcher"
+        fi
+        printf 'wow-agy 전용 런타임과 규칙을 복원했습니다. 공식 agy는 변경되지 않았습니다.\n'
+        ;;
+    *)
+        printf '사용법: %s [install|status|restore]\n' "$0" >&2
+        exit 2
+        ;;
+esac

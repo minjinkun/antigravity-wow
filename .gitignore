@@ -1,4 +1,8 @@
 .patch-state/
+.binary-patch-state/
+.cli-patch-state/
+.unlock-state/
+.prompt-overlay-state/
 .test-work/
 .release-work/
 .auto-state/

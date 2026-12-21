@@ -1,13 +1,113 @@
-# Antigravity Korean UI
+# Antigravity WOW
 
-Windows용 Antigravity 데스크톱 앱의 메뉴, 버튼, 권한 설명과 오류 안내를 한국어로 표시하는 커뮤니티 패치입니다. **v0.3.2는 대화의 기본 팝업과 복사·분할 하위 메뉴까지 번역합니다.** 전용 바로가기로 실행할 때 한 번 확인·적용하며 상시 감시를 사용하지 않습니다. 고정 문구 3,352개와 동적 문구 368개 유형을 사용합니다.
+Antigravity WOW는 Google Antigravity의 검토된 특정 빌드에만 적용되는 가역 패치 툴킷입니다. Linux CLI용 `wow-agy`, Windows 네이티브 Guardian 패치, 사이버보안 프롬프트 오버레이와 한국어 UI를 한 저장소에서 관리합니다. 알 수 없는 버전이나 해시는 패치하지 않습니다.
 
-App 2.36.0에서 해당 메뉴의 실제 한국어 표시를 확인했습니다. [메뉴 검증 기록](VALIDATION-native-context-20261129.md)
+이 프로젝트가 조정하는 범위는 로컬 클라이언트입니다. Google 서비스의 서버 정책, 모델 권한과 할당량은 바뀌지 않습니다. 브라우저·자격증명·네트워크 보호도 패치 대상에서 제외합니다.
 
-검토한 원본은 **Antigravity App 2.35.0과 2.35.2, Windows 11 x64**입니다. 앱 버전·원본 전체 SHA-256을 검사하고, 자동 모드의 추가 호환 조건은 [자동 적용 설명서](AUTO-PATCH.md)에 적었습니다.
+## 프로젝트 구성
 
-[최신 배포](https://github.com/kimyoohan/antigravity-korean-ui/releases/latest) · [English guide](README.en.md) · [검증 기록](VALIDATION-v0.3.2.md) · [출처와 라이선스](NOTICE.md)
+- `wow-agy`: 공식 Linux CLI를 보존하고, 검증된 전용 사본에 Guardian 관련 세 함수의 11바이트만 바꿉니다.
+- Windows 네이티브 패치: 원본을 백업한 뒤 같은 세 Guardian 경로를 조정하며, 상태 확인과 바이트 단위 복원을 지원합니다.
+- 한국어 UI: Windows 앱의 메뉴, 버튼, 권한 설명과 오류 안내를 번역합니다. 대화 본문·코드·터미널·입력값·외부 웹 페이지는 번역하지 않습니다.
+- 프롬프트 오버레이: Antigravity의 기본 프롬프트를 교체하지 않고 보안 연구 지침을 전역 규칙으로 추가합니다.
 
+이 저장소는 `kimyoohan/antigravity-korean-ui`에서 시작했습니다. 한국어 UI는 고정 문구 3,352개와 동적 문구 368개 유형을 사용합니다. [r3 검증 기록](VALIDATION-r3.md), [한국어 UI 검증 기록](VALIDATION-native-context-20261129.md), [출처와 라이선스](NOTICE.md)에서 변경 범위와 출처를 확인할 수 있습니다.
+
+## Linux CLI: wow-agy + Gemini 4 Neon
+
+Google AI Pro 로그인과 Neon 모델 선택은 공식 Antigravity CLI에 맡기고, WOW 동작은 검증된 전용 런타임과 실행기로 적용합니다. 공식 `agy` 파일은 수정하지 않습니다. 현재 검토 대상은 Linux amd64용 Antigravity CLI 1.5.30이며 전체 SHA-256은 `54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78`입니다.
+
+```bash
+./install-wow-agy.sh
+wow-agy login
+wow-agy
+```
+
+`wow-agy`는 기본 모델로 `gemini-4-neon-high`를 지정합니다. 실행 중 `/model`에서 Neon Low·Medium·High·xHigh와 계정에 제공되는 다른 모델을 선택할 수 있습니다. 기본 실행은 `--dangerously-skip-permissions`를 사용하며, 보수적으로 실행하려면 다음처럼 끕니다.
+
+```bash
+WOW_AGY_YOLO=0 wow-agy
+WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
+```
+
+상태 확인과 제거:
+
+```bash
+./install-wow-agy.sh status
+./install-wow-agy.sh restore
+```
+
+CLI 패치는 ELF 구조와 Go `pclntab`에서 249,145개 함수 중 검토된 로컬 Guardian 함수 3개를 이름으로 찾고, 각 함수 prefix를 확인한 뒤 11바이트만 바꿉니다. 버전이나 전체 해시가 달라지면 중단합니다. 전용 런타임의 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. Google 계정의 모델 권한·할당량과 서버 정책은 바뀌지 않습니다.
+
+## 2.37.0 설치
+
+검토 대상은 Windows x64 원본 두 파일입니다.
+
+- `app.asar`: `7781b2aa00300902a2a3e2e5f6722eedc32216c290f426b47b767c7ce8c08e5f`
+- `resources/bin/language_server.exe`: `777e6d1cce5c93a9802d6dd47d708e330bbe1526cbc0b6a57db2b3cc0bf3023c`
+
+작업을 저장하고 Antigravity를 완전히 종료한 다음 실행합니다.
+
+```bat
+install-ko-turbo.bat
+```
+
+파일명은 이전 패키지와의 호환 때문에 유지했지만 Turbo 권한 프로필은 자동으로 적용하지 않습니다. 설치 과정은 다음 네 부분으로 나뉩니다.
+
+1. `app.asar`의 제품 ID, 버전과 전체 해시를 검사하고 한국어 UI만 적용합니다.
+2. `language_server.exe`의 전체 해시, PE 구조와 Go `pclntab`을 검사한 뒤 Guardian 관련 함수 3개만 패치합니다.
+3. `~/.gemini/config/rules/wow-cybersecurity.md`를 전역 `always_on` 규칙으로 설치합니다. Antigravity의 기본 프롬프트는 교체하지 않습니다.
+4. 원본과 기존 전역 규칙을 별도 상태 폴더에 보관합니다.
+
+상태 확인과 복원:
+
+```bat
+status-ko-turbo.bat
+restore-ko-turbo.bat
+```
+
+설치 스크립트는 백업을 `.patch-state/`, `.binary-patch-state/`, `.prompt-overlay-state/`에 저장합니다. 현재 파일이 설치 기록과 다르면 복원하지 않고 중단합니다.
+
+## 변경 범위
+
+네이티브 패치는 다음 함수만 바꿉니다.
+
+- `config.PolicyGuardianEnabled`: PolicyGuardian hook과 evaluator를 등록하지 않음
+- `agent_monitoring.isMonitorEnabled`: 독립 agent monitoring runtime을 만들지 않음
+- `Guardian.FailOpenOnError`: 다른 경로에서 Guardian 객체가 전달돼도 오류 시 차단하지 않음
+
+238,144개 Go 함수 중 위 3개 심볼을 이름으로 다시 찾고 각 함수의 검토된 16바이트 prefix를 확인합니다. 실제로 달라지는 바이트는 11바이트입니다. raw offset만 믿고 패치하지 않으며, 적용 후 `pclntab`과 변경 범위를 다시 검사합니다.
+
+`app.asar`에서는 `dist/menu.js`, `dist/preload.js`, `dist/updater.js`만 바뀝니다. r2에 들어갔던 브라우저·IdP·결제·Safe Browsing·업로드·다운로드·cross-site credential·network redaction 패치는 포함하지 않습니다.
+
+프롬프트 오버레이는 Antigravity의 전역 규칙 기능을 사용합니다. 전역 규칙은 기본 시스템 프롬프트를 대체하지 않고 누적됩니다. 설치되는 본문은 [prompts/security.md](prompts/security.md)에서 확인할 수 있습니다. 규칙 로드 방식은 [Google Antigravity Rules 문서](https://antigravity.google/docs/rules/)와 [Prompting and instructions 문서](https://antigravity.google/docs/learn/prompting)에 설명돼 있습니다.
+
+다음 경계는 유지합니다.
+
+- 사용자가 선택한 permission preset, Ask/Deny 규칙과 terminal sandbox 구현
+- 파일 경로, OS 쓰기 디렉터리, 명령 redirect와 exact-match 판정
+- 브라우저 IdP·결제·Safe Browsing·내부 URL·업로드·다운로드 보호
+- cookie, credential, 민감한 header와 network response redaction
+- Google 서비스와 모델이 집행하는 정책, content filter, 계정·모델 권한과 할당량
+- 조직 관리 정책, 운영체제와 원격 agent 경계
+
+서버가 거절한 요청을 로컬 성공으로 위장하거나 보류된 출력을 복원하지 않습니다. 이 패치는 해시가 고정된 2.37.0 검토본에만 적용되며 업데이트된 바이너리에는 추정 패치를 시도하지 않습니다.
+
+## 선택형 Turbo 프로필
+
+명령 자동 실행과 sandbox 설정까지 사용자가 직접 넓히려면 별도 스크립트를 실행합니다.
+
+```bat
+enable-turbo.bat
+```
+
+이 스크립트는 사용자·프로젝트·CLI 설정을 백업한 뒤 Turbo, 전체 파일·명령·URL·MCP 허용과 terminal sandbox 끄기를 적용합니다. Guardian 패치와 독립된 선택 사항입니다. 원래 권한 설정으로 돌아가려면 다음을 실행합니다.
+
+```bat
+disable-turbo.bat
+```
+
+`unlock.py`는 Turbo 백업을 `.unlock-state/`에 저장합니다.
 ## 수동 적용
 
 Python 3.10 이상과 이 저장소가 필요합니다. Antigravity에서 작업을 마치고 앱을 종료한 뒤 이 폴더에서 실행합니다.
@@ -15,12 +115,17 @@ Python 3.10 이상과 이 저장소가 필요합니다. Antigravity에서 작업
 ```powershell
 python patch.py status
 python patch.py prepare
+python binary_patch.py audit
+python binary_patch.py prepare
 python patch.py install
+python binary_patch.py install
+python prompt_overlay.py apply
 ```
 
 `prepare`가 버전별 원본을 백업하고 후보 파일을 만듭니다. `install` 결과가 `installed`이면 앱을 다시 실행합니다. 기본 설치 경로는 `%LOCALAPPDATA%\Programs\Antigravity`이며, 다른 설치 위치는 각 명령에 `--app-dir 'D:\Apps\Antigravity'`를 지정합니다.
 
-백업은 `.patch-state/<실제 앱 버전>/`에 저장합니다. `--state-dir`로 백업 루트를 정했다면 적용과 복원에 같은 경로를 사용합니다. 이전 0.1.x/0.2.x 패치의 백업 폴더도 그대로 사용합니다.
+ASAR 백업은 `.patch-state/<실제 앱 버전>/`, 네이티브 백업은
+`.binary-patch-state/2.37.0/`, 전역 규칙 백업은 `.prompt-overlay-state/`에 저장합니다. `--state-dir`로 백업 루트를 정했다면 적용과 복원에 같은 경로를 사용합니다. 이전 0.1.x/0.2.x 한국어 패치의 백업 폴더도 그대로 사용합니다.
 
 ## 업데이트 후 첫 실행에 적용
 
@@ -31,7 +136,7 @@ v0.3.1은 상시 감시를 제거했습니다. 다음으로 설정하면 바탕 
 .\auto.ps1 status
 ```
 
-`mode:on_launch`, `watcher_running:false`, `startup_registered:false`이면 실행 시 1회 확인 방식입니다. 업데이트 후 **Antigravity 한국어** 바로가기로 실행하면 앱 시작 전에 호환되는 한글 패치를 적용하고 확인 프로그램이 종료됩니다. 변경이 없으면 다시 패치하지 않습니다.
+`mode:on_launch`, `watcher_running:false`, `startup_registered:false`이면 실행 시 1회 확인 방식입니다. 업데이트 후 **Antigravity 한국어** 바로가기로 실행하면 앱 시작 전에 호환되는 한국어 UI 패치를 적용하고 확인 프로그램이 종료됩니다. 이 자동 적용기는 Guardian 패치와 프롬프트 오버레이를 갱신하지 않습니다.
 
 공식 업데이트의 즉시 재실행은 원래 실행 파일을 직접 열어 이 경로를 거치지 않습니다. 그때 영어로 열리면 앱을 닫고 전용 바로가기로 실행합니다. [전체 사용법](AUTO-PATCH.md)
 
@@ -46,6 +151,8 @@ v0.3.1은 상시 감시를 제거했습니다. 다음으로 설정하면 바탕 
 앱을 종료한 뒤 복원합니다.
 
 ```powershell
+python prompt_overlay.py restore
+python binary_patch.py restore
 python patch.py restore
 ```
 

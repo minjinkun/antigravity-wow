@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+runtime_default="$HOME/.local/libexec/wow-agy-1.5.30-54665b3dac74/agy"
+runtime="${WOW_AGY_RUNTIME:-$runtime_default}"
+if [[ ! -x "$runtime" ]]; then
+    printf 'wow-agy: 검증된 전용 런타임이 없습니다: %s\n' "$runtime" >&2
+    printf '먼저 install-wow-agy.sh를 실행하세요.\n' >&2
+    exit 1
+fi
+
+# A patched private copy must not replace itself with an unreviewed update.
+export AGY_CLI_DISABLE_AUTO_UPDATE=1
+
+administrative=0
+case "${1:-}" in
+    acp|agent|agents|changelog|conversations|help|install|login|logout|mcp|mic-serve|models|plugin|plugins|remote-control|update|usage)
+        administrative=1
+        ;;
+esac
+for argument in "$@"; do
+    case "$argument" in
+        -h|--help|-v|--version)
+            administrative=1
+            ;;
+    esac
+done
+
+prefix=()
+if [[ "$administrative" == 0 ]]; then
+    explicit_model=0
+    explicit_permissions=0
+    for argument in "$@"; do
+        case "$argument" in
+            --model|--model=*) explicit_model=1 ;;
+            --dangerously-skip-permissions|--sandbox|--sandbox=*|--mode|--mode=*)
+                explicit_permissions=1
+                ;;
+        esac
+    done
+
+    model="${WOW_AGY_MODEL:-gemini-4-neon-high}"
+    if [[ "$explicit_model" == 0 && -n "$model" && "$model" != "off" ]]; then
+        prefix+=(--model "$model")
+    fi
+    if [[ "$explicit_permissions" == 0 && "${WOW_AGY_YOLO:-1}" != 0 ]]; then
+        prefix+=(--dangerously-skip-permissions)
+    fi
+fi
+
+exec "$runtime" "${prefix[@]}" "$@"

@@ -16,6 +16,7 @@ VERSION = "2.35.0"
 ORIGINAL_SHA256 = "99ff7f6cf1219f46c8437df65ca866e384836b5230adba8efd91b3152f823e15"
 REVIEWED_ORIGINALS = {
     "2.35.2": "e057115571cf5085406d20f2427a5afac272b712ec84332c7157da0113d4b2d0",
+    "2.37.0": "7781b2aa00300902a2a3e2e5f6722eedc32216c290f426b47b767c7ce8c08e5f",
 }
 # These are the complete, unmodified modules, not snippets or loose anchors.
 COMPATIBLE_MODULE_SHA256 = {

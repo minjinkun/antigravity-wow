@@ -20,3 +20,14 @@ runtime remain separate components.
 Google Antigravity is a Google product. This community project is independently
 maintained. Google application binaries, original ASAR files, and user profiles
 are outside the repository and release artifacts.
+
+## Antigravity WOW downstream
+
+This workspace started from `kimyoohan/antigravity-korean-ui` commit
+`ace93c2d38a95ea222a5a4e4a96908b629c1b66d`. Antigravity WOW adds the reviewed
+Antigravity App 2.37.0 ASAR fingerprint, an optional `unlock.py` profile, Windows
+install/status/restore wrappers, a hash- and Go-symbol-checked three-function
+Guardian patcher, an additive global cybersecurity rule, and reversible regression
+tests. Electron browser, credential, network, permission, and sandbox protections
+remain unchanged. This variant does not redistribute Google binaries or claim to
+modify service-side policy.
