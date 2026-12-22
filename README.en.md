@@ -8,7 +8,7 @@ This repository started from `kimyoohan/antigravity-korean-ui`. It retains 3,352
 
 ## Linux CLI
 
-The reviewed target is Antigravity CLI 1.5.30 for Linux amd64. The installer preserves the official `agy` binary and creates a versioned private runtime whose full source hash and Go symbols are checked before 11 bytes across three Guardian functions are changed.
+The reviewed target is Antigravity CLI 1.5.30 for Linux amd64. The installer preserves the official `agy` binary and creates a byte-identical versioned runtime after checking its full hash, three Guardian functions, and the independent response-filter override path.
 
 ```bash
 ./install-wow-agy.sh
@@ -16,7 +16,7 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy` defaults to `gemini-4-neon-high` and `--dangerously-skip-permissions`. Disable the permission shortcut with `WOW_AGY_YOLO=0`. Account model availability and server-side policy remain unchanged.
+`wow-agy` defaults to `gemini-4-neon-high` and guarded `auto` execution. Use `WOW_AGY_RELAX_CONTENT=1 wow-agy` to enable the reviewed CLI's response-filter override without disabling local Guardian, sandbox, or permission checks. The legacy unrestricted shortcut now requires an explicit `WOW_AGY_YOLO=1`. Account model availability and server-side policy remain unchanged.
 
 ## Windows installation
 

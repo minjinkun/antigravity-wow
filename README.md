@@ -6,7 +6,7 @@ Antigravity WOW는 Google Antigravity의 검토된 특정 빌드에만 적용되
 
 ## 프로젝트 구성
 
-- `wow-agy`: 공식 Linux CLI를 보존하고, 검증된 전용 사본에 Guardian 관련 세 함수의 11바이트만 바꿉니다.
+- `wow-agy`: 공식 Linux CLI의 검증된 바이트 동일 사본을 사용합니다. Guardian은 유지하고 응답 필터 완화만 독립적으로 선택합니다.
 - Windows 네이티브 패치: 원본을 백업한 뒤 같은 세 Guardian 경로를 조정하며, 상태 확인과 바이트 단위 복원을 지원합니다.
 - 한국어 UI: Windows 앱의 메뉴, 버튼, 권한 설명과 오류 안내를 번역합니다. 대화 본문·코드·터미널·입력값·외부 웹 페이지는 번역하지 않습니다.
 - 프롬프트 오버레이: Antigravity의 기본 프롬프트를 교체하지 않고 보안 연구 지침을 전역 규칙으로 추가합니다.
@@ -23,12 +23,14 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy`는 기본 모델로 `gemini-4-neon-high`를 지정합니다. 실행 중 `/model`에서 Neon Low·Medium·High·xHigh와 계정에 제공되는 다른 모델을 선택할 수 있습니다. 기본 실행은 `--dangerously-skip-permissions`를 사용하며, 보수적으로 실행하려면 다음처럼 끕니다.
+`wow-agy`는 기본 모델로 `gemini-4-neon-high`, 실행 모드로 `auto`를 지정합니다. 워크스페이스 작업은 자동화하면서 Guardian, terminal sandbox, 위험 작업 확인은 유지합니다. 응답 콘텐츠 필터 완화는 별도 옵트인입니다.
 
 ```bash
-WOW_AGY_YOLO=0 wow-agy
+WOW_AGY_RELAX_CONTENT=1 wow-agy
 WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
 ```
+
+`WOW_AGY_RELAX_CONTENT=1`은 검토한 CLI에 포함된 `AGY_CLI_DISABLE_SAFETY_FILTERING` 설정을 활성화합니다. 로컬 파일·명령·민감정보 흐름 Guardian과 무관하며, 서버가 집행하는 계정 권한, 비조정 정책, 모델 자체 거절까지 해제한다고 간주하지 않습니다. 전체 권한 생략은 호환 목적으로만 남겨 두며 명시적으로 `WOW_AGY_YOLO=1`을 지정해야 합니다.
 
 상태 확인과 제거:
 
@@ -37,7 +39,7 @@ WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
 ./install-wow-agy.sh restore
 ```
 
-CLI 패치는 ELF 구조와 Go `pclntab`에서 249,145개 함수 중 검토된 로컬 Guardian 함수 3개를 이름으로 찾고, 각 함수 prefix를 확인한 뒤 11바이트만 바꿉니다. 버전이나 전체 해시가 달라지면 중단합니다. 전용 런타임의 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. Google 계정의 모델 권한·할당량과 서버 정책은 바뀌지 않습니다.
+CLI 런타임 검사는 ELF 구조와 Go `pclntab`에서 249,145개 함수 중 Guardian 함수 3개와 응답 필터 override 경로를 이름으로 찾습니다. Guardian prefix가 원본 그대로인지 확인한 뒤 공식 `agy`와 바이트가 동일한 전용 사본을 설치합니다. 이전 11바이트 Guardian 패치가 발견되면 검토된 원본 사본으로 마이그레이션합니다. 버전이나 전체 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. [0.5.0 검증 기록](VALIDATION-v0.5.0.md)에 심볼, 해시와 회귀 결과를 기록했습니다.
 
 ## 2.37.0 설치
 

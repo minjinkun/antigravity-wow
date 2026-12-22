@@ -20,7 +20,8 @@ case "$action" in
         install -m 0755 "$root/wow-agy" "$launcher"
         printf '설치 완료: %s\n' "$launcher"
         printf 'Google 로그인: wow-agy login\n'
-        printf '실행: wow-agy  (기본 모델: gemini-4-neon-high)\n'
+        printf '보호 실행: wow-agy  (Guardian 유지, 기본 모드: auto)\n'
+        printf '응답 필터 완화: WOW_AGY_RELAX_CONTENT=1 wow-agy\n'
         ;;
     status)
         python3 "$root/cli_patch.py" status --agy "$source_binary" --runtime "$runtime"
@@ -41,7 +42,7 @@ case "$action" in
             fi
             rm -- "$launcher"
         fi
-        printf 'wow-agy 전용 런타임과 규칙을 복원했습니다. 공식 agy는 변경되지 않았습니다.\n'
+        printf 'wow-agy 전용 런타임과 규칙을 제거했습니다. 공식 agy는 변경되지 않았습니다.\n'
         ;;
     *)
         printf '사용법: %s [install|status|restore]\n' "$0" >&2

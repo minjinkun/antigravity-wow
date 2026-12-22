@@ -9,8 +9,15 @@ if [[ ! -x "$runtime" ]]; then
     exit 1
 fi
 
-# A patched private copy must not replace itself with an unreviewed update.
+# The reviewed private copy must not replace itself with an unreviewed update.
 export AGY_CLI_DISABLE_AUTO_UPDATE=1
+
+# Response filtering is independent from local file, command, and data-flow
+# protections. The reviewed CLI contains this override; the server may still
+# enforce account, model, and non-configurable policy.
+if [[ "${WOW_AGY_RELAX_CONTENT:-0}" != 0 ]]; then
+    export AGY_CLI_DISABLE_SAFETY_FILTERING=1
+fi
 
 administrative=0
 case "${1:-}" in
@@ -43,8 +50,15 @@ if [[ "$administrative" == 0 ]]; then
     if [[ "$explicit_model" == 0 && -n "$model" && "$model" != "off" ]]; then
         prefix+=(--model "$model")
     fi
-    if [[ "$explicit_permissions" == 0 && "${WOW_AGY_YOLO:-1}" != 0 ]]; then
-        prefix+=(--dangerously-skip-permissions)
+    if [[ "$explicit_permissions" == 0 ]]; then
+        if [[ "${WOW_AGY_YOLO:-0}" != 0 ]]; then
+            prefix+=(--dangerously-skip-permissions)
+        else
+            mode="${WOW_AGY_MODE:-auto}"
+            if [[ -n "$mode" && "$mode" != "off" ]]; then
+                prefix+=(--mode "$mode")
+            fi
+        fi
     fi
 fi
 

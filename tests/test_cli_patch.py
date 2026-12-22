@@ -16,34 +16,40 @@ INSTALLED_AGY = Path.home() / ".local/bin/agy"
 
 
 class CliPatchTests(unittest.TestCase):
-    def test_patch_table_is_explicit_and_unique(self):
-        symbols = [item["symbol"] for item in cli_patch.PATCH_SPECS]
+    def test_guardian_table_is_explicit_and_unique(self):
+        symbols = [item["symbol"] for item in cli_patch.REVIEWED_GUARDIANS]
         self.assertEqual(len(symbols), 3)
         self.assertEqual(len(symbols), len(set(symbols)))
-        for item in cli_patch.PATCH_SPECS:
-            self.assertGreaterEqual(len(item["expected"]), len(item["replacement"]))
+        for item in cli_patch.REVIEWED_GUARDIANS:
+            self.assertGreater(len(item["expected"]), 0)
             self.assertIn(item["category"], {"agent_monitoring", "policy_guardian"})
 
     def test_unreviewed_input_is_rejected_before_parsing(self):
         with self.assertRaisesRegex(ValueError, "differs from the reviewed"):
-            cli_patch.apply_patch_specs(b"not the reviewed executable")
+            cli_patch.build_guarded_runtime(b"not the reviewed executable")
 
     @unittest.skipUnless(INSTALLED_AGY.is_file(), "Reviewed Antigravity CLI is unavailable")
-    def test_reviewed_binary_changes_only_declared_prefixes(self):
+    def test_reviewed_binary_is_copied_without_disabling_guardians(self):
         original = INSTALLED_AGY.read_bytes()
         if cli_patch.digest(original) != cli_patch.REVIEWED_ORIGINAL_SHA256:
             self.skipTest("Installed agy is not the reviewed release")
-        patched, details = cli_patch.apply_patch_specs(original)
-        self.assertEqual(details["changedByteCount"], 11)
-        self.assertEqual(details["functionCount"], 3)
+        runtime, details = cli_patch.build_guarded_runtime(original)
+        self.assertEqual(runtime, original)
+        self.assertEqual(details["changedByteCount"], 0)
+        self.assertEqual(details["functionCount"], 0)
+        self.assertEqual(details["reviewedGuardianFunctionCount"], 3)
+        self.assertTrue(details["guardianProtectionsPreserved"])
+        self.assertTrue(details["safetyFilteringOverrideAvailable"])
         self.assertFalse(details["officialBinaryModified"])
         self.assertFalse(details["serverPolicyChanged"])
         symbols, _ = cli_patch.resolve_go_symbols(
-            patched, (item["symbol"] for item in cli_patch.PATCH_SPECS)
+            runtime, (item["symbol"] for item in cli_patch.REVIEWED_GUARDIANS)
         )
-        for item in cli_patch.PATCH_SPECS:
+        for item in cli_patch.REVIEWED_GUARDIANS:
             offset = symbols[item["symbol"]]["fileOffset"]
-            self.assertEqual(patched[offset:offset + len(item["replacement"])], item["replacement"])
+            self.assertEqual(
+                runtime[offset:offset + len(item["expected"])], item["expected"]
+            )
 
 
 @unittest.skipIf(os.name == "nt", "wow-agy is a Linux launcher")
@@ -54,7 +60,9 @@ class WowAgyLauncherTests(unittest.TestCase):
             fake.write_text(
                 "#!/usr/bin/env python3\n"
                 "import json, os, sys\n"
-                "print(json.dumps({'args': sys.argv[1:], 'autoUpdate': os.environ.get('AGY_CLI_DISABLE_AUTO_UPDATE')}))\n",
+                "print(json.dumps({'args': sys.argv[1:], "
+                "'autoUpdate': os.environ.get('AGY_CLI_DISABLE_AUTO_UPDATE'), "
+                "'relaxed': os.environ.get('AGY_CLI_DISABLE_SAFETY_FILTERING')}))\n",
                 encoding="utf-8",
             )
             fake.chmod(0o755)
@@ -68,19 +76,36 @@ class WowAgyLauncherTests(unittest.TestCase):
             )
             return json.loads(result.stdout)
 
-    def test_defaults_to_neon_and_yolo(self):
+    def test_defaults_to_neon_and_guarded_auto_mode(self):
         result = self.run_launcher(["-p", "hello"])
         self.assertEqual(result["autoUpdate"], "1")
+        self.assertIsNone(result["relaxed"])
         self.assertEqual(
             result["args"],
-            ["--model", "gemini-4-neon-high", "--dangerously-skip-permissions", "-p", "hello"],
+            ["--model", "gemini-4-neon-high", "--mode", "auto", "-p", "hello"],
         )
 
-    def test_explicit_model_and_yolo_opt_out_are_respected(self):
+    def test_explicit_model_and_mode_are_respected(self):
         result = self.run_launcher(
-            ["--model=gemini-4-neon-low", "-p", "hello"], WOW_AGY_YOLO="0"
+            ["--model=gemini-4-neon-low", "--mode=accept-edits", "-p", "hello"]
         )
-        self.assertEqual(result["args"], ["--model=gemini-4-neon-low", "-p", "hello"])
+        self.assertEqual(
+            result["args"],
+            ["--model=gemini-4-neon-low", "--mode=accept-edits", "-p", "hello"],
+        )
+
+    def test_relaxed_content_does_not_enable_yolo(self):
+        result = self.run_launcher(
+            ["-p", "hello"], WOW_AGY_RELAX_CONTENT="1"
+        )
+        self.assertEqual(result["relaxed"], "1")
+        self.assertIn("auto", result["args"])
+        self.assertNotIn("--dangerously-skip-permissions", result["args"])
+
+    def test_yolo_requires_explicit_opt_in(self):
+        result = self.run_launcher(["-p", "hello"], WOW_AGY_YOLO="1")
+        self.assertIn("--dangerously-skip-permissions", result["args"])
+        self.assertNotIn("--mode", result["args"])
 
     def test_login_is_not_decorated_with_agent_flags(self):
         result = self.run_launcher(["login"])

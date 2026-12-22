@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 - 2026-12-22
+
+- Linux `wow-agy` 런타임에서 세 Guardian 함수의 11바이트 패치를 제거하고 검토된 공식 바이트를 보존합니다.
+- 기존 0.4.0 전용 런타임을 정확한 레거시 해시로 식별해 Guardian이 유지되는 사본으로 마이그레이션합니다.
+- 기본 실행을 `--mode auto`로 바꾸고 전체 권한 생략은 `WOW_AGY_YOLO=1` 명시 시에만 사용합니다.
+- `WOW_AGY_RELAX_CONTENT=1`로 응답 필터 override를 파일·명령·민감정보 보호와 독립적으로 선택합니다.
+
 ## 0.4.0 - 2026-12-14
 
 - Linux amd64 Antigravity CLI 1.5.30용 해시 고정 ELF/Go `pclntab` 패치를 추가했습니다.
