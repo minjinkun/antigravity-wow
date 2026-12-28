@@ -61,18 +61,24 @@ jobs:
           $actual = (Get-FileHash .fixtures/agy.exe -Algorithm SHA256).Hash.ToLower()
           if ($actual -ne 'a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018') { throw "Unexpected agy.exe: $actual" }
       - shell: powershell
-        env:
-          WOW_AGY_WINDOWS_FIXTURE: ${{ github.workspace }}\.fixtures\agy.exe
         run: |
           $parseErrors = @()
           foreach ($script in @('bootstrap-wow-agy-windows.ps1', 'install-wow-agy-windows.ps1')) {
             $tokens = $null
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors)
+            foreach ($error in $errors) {
+              $line = $error.Extent.StartLineNumber
+              $message = $error.Message.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error file=$script,line=$line,title=PowerShell parse error::$message"
+            }
             $parseErrors += $errors
           }
-          if ($parseErrors.Count -gt 0) { throw ($parseErrors | Out-String) }
-          python -m unittest tests.test_cli_patch_windows tests.test_windows_install -v
+          if ($parseErrors.Count -gt 0) { exit 1 }
+      - shell: powershell
+        env:
+          WOW_AGY_WINDOWS_FIXTURE: ${{ github.workspace }}\.fixtures\agy.exe
+        run: python -m unittest tests.test_cli_patch_windows tests.test_windows_install -v
       - shell: powershell
         run: |
           $state = Join-Path $env:RUNNER_TEMP 'wow-agy-state'

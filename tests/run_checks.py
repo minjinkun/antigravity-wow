@@ -29,10 +29,17 @@ commands = [
     [node, 'tests/test_native_ui.cjs'],
 ]
 for command in commands:
-    result = subprocess.run(command, cwd=ROOT, env=environment)
+    result = subprocess.run(command, cwd=ROOT, env=environment, text=True, capture_output=True)
+    if result.stdout:
+        print(result.stdout, end='')
+    if result.stderr:
+        print(result.stderr, end='', file=sys.stderr)
     if result.returncode:
         if os.environ.get('GITHUB_ACTIONS') == 'true':
             rendered = ' '.join(command).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
             print(f'::error file=tests/run_checks.py,title=Regression command failed::{rendered}')
+            details = (result.stdout + result.stderr)[-6000:]
+            details = details.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+            print(f'::error file=tests/run_checks.py,title=Regression output::{details}')
         raise SystemExit(result.returncode)
 print('All public regression checks passed.')
