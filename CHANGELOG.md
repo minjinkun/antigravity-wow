@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 - 2026-12-28
+
+- `wow-agy`만 실행해도 응답 필터 override와 `--dangerously-skip-permissions`를 기본 적용합니다.
+- `WOW_AGY_RELAX_CONTENT=0`과 `WOW_AGY_YOLO=0`으로 각 기본값을 독립적으로 끌 수 있습니다.
+- Guardian 런타임은 0.5.0과 동일하게 공식 `agy`의 원본 바이트를 유지합니다.
+
 ## 0.5.0 - 2026-12-22
 
 - Linux `wow-agy` 런타임에서 세 Guardian 함수의 11바이트 패치를 제거하고 검토된 공식 바이트를 보존합니다.

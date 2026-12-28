@@ -76,13 +76,13 @@ class WowAgyLauncherTests(unittest.TestCase):
             )
             return json.loads(result.stdout)
 
-    def test_defaults_to_neon_and_guarded_auto_mode(self):
+    def test_defaults_to_neon_relaxed_content_and_yolo(self):
         result = self.run_launcher(["-p", "hello"])
         self.assertEqual(result["autoUpdate"], "1")
-        self.assertIsNone(result["relaxed"])
+        self.assertEqual(result["relaxed"], "1")
         self.assertEqual(
             result["args"],
-            ["--model", "gemini-4-neon-high", "--mode", "auto", "-p", "hello"],
+            ["--model", "gemini-4-neon-high", "--dangerously-skip-permissions", "-p", "hello"],
         )
 
     def test_explicit_model_and_mode_are_respected(self):
@@ -94,18 +94,22 @@ class WowAgyLauncherTests(unittest.TestCase):
             ["--model=gemini-4-neon-low", "--mode=accept-edits", "-p", "hello"],
         )
 
-    def test_relaxed_content_does_not_enable_yolo(self):
+    def test_relaxed_content_and_yolo_can_be_disabled_together(self):
         result = self.run_launcher(
-            ["-p", "hello"], WOW_AGY_RELAX_CONTENT="1"
+            ["-p", "hello"],
+            WOW_AGY_RELAX_CONTENT="0",
+            WOW_AGY_YOLO="0",
+            AGY_CLI_DISABLE_SAFETY_FILTERING="inherited",
         )
-        self.assertEqual(result["relaxed"], "1")
+        self.assertIsNone(result["relaxed"])
         self.assertIn("auto", result["args"])
         self.assertNotIn("--dangerously-skip-permissions", result["args"])
 
-    def test_yolo_requires_explicit_opt_in(self):
-        result = self.run_launcher(["-p", "hello"], WOW_AGY_YOLO="1")
-        self.assertIn("--dangerously-skip-permissions", result["args"])
-        self.assertNotIn("--mode", result["args"])
+    def test_yolo_can_be_disabled_without_disabling_relaxed_content(self):
+        result = self.run_launcher(["-p", "hello"], WOW_AGY_YOLO="0")
+        self.assertEqual(result["relaxed"], "1")
+        self.assertIn("--mode", result["args"])
+        self.assertNotIn("--dangerously-skip-permissions", result["args"])
 
     def test_login_is_not_decorated_with_agent_flags(self):
         result = self.run_launcher(["login"])

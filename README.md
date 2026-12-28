@@ -23,14 +23,20 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy`는 기본 모델로 `gemini-4-neon-high`, 실행 모드로 `auto`를 지정합니다. 워크스페이스 작업은 자동화하면서 Guardian, terminal sandbox, 위험 작업 확인은 유지합니다. 응답 콘텐츠 필터 완화는 별도 옵트인입니다.
+`wow-agy`는 기본 모델로 `gemini-4-neon-high`를 지정하고, 응답 콘텐츠 필터 완화와 `--dangerously-skip-permissions`를 기본 적용합니다. 따라서 별도 환경변수 없이 `wow-agy`만 실행하면 됩니다. Guardian 함수가 들어 있는 런타임 바이트는 공식 원본 그대로 유지됩니다.
 
 ```bash
-WOW_AGY_RELAX_CONTENT=1 wow-agy
+wow-agy
 WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
 ```
 
-`WOW_AGY_RELAX_CONTENT=1`은 검토한 CLI에 포함된 `AGY_CLI_DISABLE_SAFETY_FILTERING` 설정을 활성화합니다. 로컬 파일·명령·민감정보 흐름 Guardian과 무관하며, 서버가 집행하는 계정 권한, 비조정 정책, 모델 자체 거절까지 해제한다고 간주하지 않습니다. 전체 권한 생략은 호환 목적으로만 남겨 두며 명시적으로 `WOW_AGY_YOLO=1`을 지정해야 합니다.
+기본값을 개별적으로 끄려면 다음처럼 실행합니다.
+
+```bash
+WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy
+```
+
+응답 필터 완화는 검토한 CLI에 포함된 `AGY_CLI_DISABLE_SAFETY_FILTERING` 설정을 활성화합니다. Guardian 함수의 바이너리 패치와는 무관하며, 서버가 집행하는 계정 권한, 비조정 정책, 모델 자체 거절까지 해제한다고 간주하지 않습니다. YOLO를 끄면 기본 실행 모드는 `auto`입니다.
 
 상태 확인과 제거:
 
@@ -39,7 +45,7 @@ WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
 ./install-wow-agy.sh restore
 ```
 
-CLI 런타임 검사는 ELF 구조와 Go `pclntab`에서 249,145개 함수 중 Guardian 함수 3개와 응답 필터 override 경로를 이름으로 찾습니다. Guardian prefix가 원본 그대로인지 확인한 뒤 공식 `agy`와 바이트가 동일한 전용 사본을 설치합니다. 이전 11바이트 Guardian 패치가 발견되면 검토된 원본 사본으로 마이그레이션합니다. 버전이나 전체 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. [0.5.0 검증 기록](VALIDATION-v0.5.0.md)에 심볼, 해시와 회귀 결과를 기록했습니다.
+CLI 런타임 검사는 ELF 구조와 Go `pclntab`에서 249,145개 함수 중 Guardian 함수 3개와 응답 필터 override 경로를 이름으로 찾습니다. Guardian prefix가 원본 그대로인지 확인한 뒤 공식 `agy`와 바이트가 동일한 전용 사본을 설치합니다. 이전 11바이트 Guardian 패치가 발견되면 검토된 원본 사본으로 마이그레이션합니다. 버전이나 전체 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. [0.5.0 런타임 검증](VALIDATION-v0.5.0.md)과 [0.5.1 기본값 검증](VALIDATION-v0.5.1.md)에 심볼, 해시와 회귀 결과를 기록했습니다.
 
 ## 2.37.0 설치
 

@@ -16,7 +16,7 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy` defaults to `gemini-4-neon-high` and guarded `auto` execution. Use `WOW_AGY_RELAX_CONTENT=1 wow-agy` to enable the reviewed CLI's response-filter override without disabling local Guardian, sandbox, or permission checks. The legacy unrestricted shortcut now requires an explicit `WOW_AGY_YOLO=1`. Account model availability and server-side policy remain unchanged.
+`wow-agy` defaults to `gemini-4-neon-high`, the reviewed CLI's response-filter override, and `--dangerously-skip-permissions`; running `wow-agy` is sufficient. The runtime's Guardian functions remain byte-identical to the official binary. Use `WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy` to disable both defaults and return to `auto` execution. Account model availability and server-side policy remain unchanged.
 
 ## Windows installation
 

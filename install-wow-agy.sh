@@ -20,8 +20,8 @@ case "$action" in
         install -m 0755 "$root/wow-agy" "$launcher"
         printf '설치 완료: %s\n' "$launcher"
         printf 'Google 로그인: wow-agy login\n'
-        printf '보호 실행: wow-agy  (Guardian 유지, 기본 모드: auto)\n'
-        printf '응답 필터 완화: WOW_AGY_RELAX_CONTENT=1 wow-agy\n'
+        printf '실행: wow-agy  (응답 필터 완화 + YOLO 기본, Guardian 런타임은 원본 유지)\n'
+        printf '보호 모드: WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy\n'
         ;;
     status)
         python3 "$root/cli_patch.py" status --agy "$source_binary" --runtime "$runtime"
