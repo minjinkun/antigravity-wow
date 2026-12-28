@@ -54,7 +54,8 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Path .fixtures -Force | Out-Null
-          Invoke-WebRequest 'https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/windows-x64/cli_windows_x64.exe' -OutFile .fixtures/agy.exe
+          & curl.exe -fL --retry 3 --output .fixtures/agy.exe 'https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/windows-x64/cli_windows_x64.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to download the reviewed Windows CLI fixture.' }
       - shell: powershell
         run: |
           $actual = (Get-FileHash .fixtures/agy.exe -Algorithm SHA256).Hash.ToLower()
