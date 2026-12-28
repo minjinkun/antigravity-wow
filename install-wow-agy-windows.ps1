@@ -27,10 +27,14 @@ if (-not $Python) {
 if (-not $Python -or -not (Test-Path -LiteralPath $Python -PathType Leaf)) {
     throw 'Python 3.10+ is required: winget install -e --id Python.Python.3.12 --scope user'
 }
-$version = (& $Python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")').Trim()
-$parts = $version.Split('.')
-if ([int]$parts[0] -lt 3 -or ([int]$parts[0] -eq 3 -and [int]$parts[1] -lt 10)) {
-    throw "Python 3.10+ is required. Current version: $version"
+$versionText = (& $Python --version 2>&1 | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or $versionText -notmatch '^Python\s+(\d+)\.(\d+)') {
+    throw "Unable to read the selected Python version: $Python"
+}
+$major = [int]$Matches[1]
+$minor = [int]$Matches[2]
+if ($major -lt 3 -or ($major -eq 3 -and $minor -lt 10)) {
+    throw "Python 3.10+ is required. Current version: $versionText"
 }
 
 if (-not $Agy) {

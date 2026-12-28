@@ -83,7 +83,8 @@ jobs:
       - shell: powershell
         run: |
           $state = Join-Path $env:RUNNER_TEMP 'wow-agy-state'
-          .\install-wow-agy-windows.ps1 -Action install -Agy .fixtures\agy.exe -Python (Get-Command python.exe).Source -StateRoot $state
+          $python = (Get-Command python.exe).Source
+          .\install-wow-agy-windows.ps1 -Action install -Agy .fixtures\agy.exe -Python $python -StateRoot $state
           & "$env:LOCALAPPDATA\agy\bin\wow-agy.cmd" --version
-          .\install-wow-agy-windows.ps1 -Action status -Agy .fixtures\agy.exe -Python (Get-Command python.exe).Source -StateRoot $state
-          .\install-wow-agy-windows.ps1 -Action restore -Agy .fixtures\agy.exe -Python (Get-Command python.exe).Source -StateRoot $state
+          .\install-wow-agy-windows.ps1 -Action status -Agy .fixtures\agy.exe -Python $python -StateRoot $state
+          .\install-wow-agy-windows.ps1 -Action restore -Agy .fixtures\agy.exe -Python $python -StateRoot $state
