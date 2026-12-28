@@ -31,5 +31,8 @@ commands = [
 for command in commands:
     result = subprocess.run(command, cwd=ROOT, env=environment)
     if result.returncode:
+        if os.environ.get('GITHUB_ACTIONS') == 'true':
+            rendered = ' '.join(command).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+            print(f'::error file=tests/run_checks.py,title=Regression command failed::{rendered}')
         raise SystemExit(result.returncode)
 print('All public regression checks passed.')
