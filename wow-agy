@@ -13,6 +13,9 @@ fi
 
 # The reviewed private copy must not replace itself with an unreviewed update.
 export AGY_CLI_DISABLE_AUTO_UPDATE=1
+# Enables the installed /gogo skill's lifecycle hooks only for wow-agy. The
+# global plugin remains inert in the stock agy client and Antigravity App.
+export WOW_AGY_GOGO=1
 
 # Response filtering is independent from local file, command, and data-flow
 # protections. The reviewed CLI contains this override; the server may still

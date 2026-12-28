@@ -86,7 +86,8 @@ class WowAgyLauncherTests(unittest.TestCase):
                 "import json, os, sys\n"
                 "print(json.dumps({'args': sys.argv[1:], "
                 "'autoUpdate': os.environ.get('AGY_CLI_DISABLE_AUTO_UPDATE'), "
-                "'relaxed': os.environ.get('AGY_CLI_DISABLE_SAFETY_FILTERING')}))\n",
+                "'relaxed': os.environ.get('AGY_CLI_DISABLE_SAFETY_FILTERING'), "
+                "'gogo': os.environ.get('WOW_AGY_GOGO')}))\n",
                 encoding="utf-8",
             )
             fake.chmod(0o755)
@@ -104,6 +105,7 @@ class WowAgyLauncherTests(unittest.TestCase):
         result = self.run_launcher(["-p", "hello"])
         self.assertEqual(result["autoUpdate"], "1")
         self.assertEqual(result["relaxed"], "1")
+        self.assertEqual(result["gogo"], "1")
         self.assertEqual(
             result["args"],
             [

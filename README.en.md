@@ -18,26 +18,30 @@ wow-agy
 
 `wow-agy` keeps Antigravity's normal main agent and adds a short security-engineering rule. It also installs a managed personal narrative in `~/.gemini/GEMINI.md`, recording the user's student background, cybersecurity-research direction, reverse-engineering and game-security learning goals, and technical communication preferences. This is user-global context, so the official `agy` and Antigravity App under the same home also load it. Existing global memory is backed up and restored byte-identically. The launcher defaults to `gemini-4-neon-high`, the reviewed CLI's response-filter override, and `--dangerously-skip-permissions`; running `wow-agy` is sufficient. The private runtime disables only the reviewed `recon` and `remote_code_exec` coverage getters while retaining local secret, file, destructive-action, supply-chain, and post-execution protections. Use `WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy` to disable both launcher defaults and return to `auto` execution. Account model availability and server-side policy remain unchanged. See the [0.6.2 validation](VALIDATION-v0.6.2.md).
 
-### Persistent goals
+### Interactive persistent `/gogo`
 
-The native Antigravity `/goal` remains available inside the TUI. The shell-level `wow-agy goal` command adds a Codex-style durable state machine, automatic continuation in the same Antigravity conversation, token budgets, and explicit lifecycle controls:
+Launch the normal TUI and invoke `/gogo` in its prompt. No separate headless process or second terminal is involved. Antigravity does not let user skills override built-in commands, so the native `/goal` remains available and the stronger controller is exposed under its own slash command:
 
 ```bash
-wow-agy goal "Make every test pass and report concrete verification evidence"
-wow-agy goal --tokens 200000 "Find the performance regression and verify the fix"
-wow-agy goal                  # inspect the current workspace goal
-wow-agy goal status --json
-wow-agy goal pause
-wow-agy goal edit "Revised completion criteria"
-wow-agy goal resume
-wow-agy goal resume --tokens 300000
-wow-agy goal clear
-wow-agy goal history
+wow-agy
 ```
 
-One goal is current per working directory. Statuses are `active`, `paused`, `blocked`, `usage_limited`, `budget_limited`, and `complete`; the same blocker must recur for three consecutive turns before the controller marks it blocked. `Ctrl+C` preserves the goal as paused. State, token/time usage, the conversation ID, and evidence are stored in `~/.local/state/wow-agy/goals.sqlite3` by default.
+```text
+/gogo Make every test pass and report concrete verification evidence
+/gogo --tokens 200000 Find the regression and verify the fix
+/gogo status
+/gogo pause
+/gogo edit Revised completion criteria
+/gogo resume
+/gogo resume --tokens 300000
+/gogo clear
+```
 
-This does not inject Codex code into Google's binary. It is an external controller over Antigravity's documented `stream-json`, structured output, and `--conversation` interfaces, so account entitlements, quotas, server response policy, and tool protections remain unchanged.
+The goal belongs to the current Antigravity conversation ID. A `PreInvocation` hook creates and restores state, while a `Stop` hook continues the same internal execution loop until the exact completion protocol succeeds. It distinguishes `active`, `paused`, `blocked`, `usage_limited`, `budget_limited`, and `complete`; the same blocker must appear in three distinct responses before becoming terminal. Resuming the same conversation after restarting the CLI retains the goal.
+
+State is stored in `~/.local/state/wow-agy/gogo.sqlite3` with mode `0600`. The plugin is globally discoverable, but its hooks require the `WOW_AGY_GOGO=1` environment set only by `wow-agy`, so stock `agy` and the Antigravity App remain unaffected. Account entitlements, quotas, server response policy, and tool protections remain unchanged.
+
+For a conversation that was already open during installation, run `/skills reload` once or open a new `wow-agy` conversation so `/gogo` appears in the command list.
 
 ## Windows installation
 

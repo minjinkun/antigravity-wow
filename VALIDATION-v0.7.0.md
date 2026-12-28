@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Scope
 
-`wow-agy goal` implements a Codex-style persistent goal controller outside the reviewed Antigravity CLI binary. The native Antigravity `/goal` remains unchanged. The controller uses the documented `stream-json` result stream, JSON-schema structured output, token usage counters, and `--conversation` resume flag.
+`wow-agy goal` implements the earlier shell-level Codex-style persistent goal controller outside the reviewed Antigravity CLI binary. The native Antigravity `/goal` remains unchanged. v0.8.0 adds the preferred in-TUI `/gogo` path; this document retains validation for the shell controller. The controller uses the documented `stream-json` result stream, JSON-schema structured output, token usage counters, and `--conversation` resume flag.
 
 ## State model
 

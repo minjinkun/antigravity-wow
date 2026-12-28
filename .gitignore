@@ -5,6 +5,7 @@
 .prompt-overlay-state/
 .agent-overlay-state/
 .memory-overlay-state/
+.gogo-plugin-state/
 .test-work/
 .release-work/
 .auto-state/

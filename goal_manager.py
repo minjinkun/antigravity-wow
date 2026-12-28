@@ -542,8 +542,8 @@ Controller state:
 
 Work autonomously on the objective. Inspect the real workspace, execute the next useful steps,
 and verify results with actual files, tests, build output, or other concrete evidence. Re-read the
-entire objective before concluding. Do not call Antigravity's /goal command; this external
-controller owns continuation and persistence.
+entire objective before concluding. Do not invoke Antigravity's built-in goal command; this
+external controller owns continuation and persistence.
 
 For the required structured result:
 - status=complete only when every required deliverable is achieved and verified.

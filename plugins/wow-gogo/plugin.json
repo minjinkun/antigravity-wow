@@ -1,0 +1,17 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "wow-gogo",
+  "displayName": "WOW Gogo",
+  "version": "0.8.0",
+  "description": "Adds a persistent, evidence-checked /gogo goal loop to the interactive wow-agy CLI.",
+  "suggestedPrompts": [
+    "/gogo Run the full test suite, fix every failure, and verify the final result"
+  ],
+  "author": {
+    "name": "Antigravity WOW",
+    "url": "https://github.com/minjinkun/antigravity-wow"
+  },
+  "repository": "https://github.com/minjinkun/antigravity-wow",
+  "license": "MIT",
+  "keywords": ["goal", "persistent", "autonomous", "wow-agy"]
+}

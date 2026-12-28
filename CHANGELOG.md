@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 - 2026-12-28
+
+- `wow-agy`의 평상시 대화 입력창에 `/gogo` Skill을 추가하고 별도 headless 실행 없이 같은 내부 agent loop에서 목표를 계속합니다.
+- `PreInvocation`/`Stop` lifecycle hook으로 대화별 목표, 토큰 예산, 경과시간, 자동 계속과 완료 판정을 영속화합니다.
+- `/gogo status`, `pause`, `resume`, `edit`, `clear`를 지원하고 동일 blocker가 서로 다른 응답에서 세 번 연속 확인될 때만 차단합니다.
+- 플러그인은 전역 설치되지만 `WOW_AGY_GOGO=1`을 설정하는 `wow-agy`에서만 hook이 동작합니다. 공식 `agy`, Antigravity App, 내장 `/goal`은 변경하지 않습니다.
+
 ## 0.7.0 - 2026-12-28
 
 - `wow-agy goal`에 Codex식 영속 목표 상태 머신을 추가합니다. 같은 Antigravity 대화에서 완료될 때까지 자동으로 후속 턴을 실행합니다.
