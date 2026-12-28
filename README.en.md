@@ -18,6 +18,27 @@ wow-agy
 
 `wow-agy` keeps Antigravity's normal main agent and adds a short security-engineering rule. It also installs a managed personal narrative in `~/.gemini/GEMINI.md`, recording the user's student background, cybersecurity-research direction, reverse-engineering and game-security learning goals, and technical communication preferences. This is user-global context, so the official `agy` and Antigravity App under the same home also load it. Existing global memory is backed up and restored byte-identically. The launcher defaults to `gemini-4-neon-high`, the reviewed CLI's response-filter override, and `--dangerously-skip-permissions`; running `wow-agy` is sufficient. The private runtime disables only the reviewed `recon` and `remote_code_exec` coverage getters while retaining local secret, file, destructive-action, supply-chain, and post-execution protections. Use `WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy` to disable both launcher defaults and return to `auto` execution. Account model availability and server-side policy remain unchanged. See the [0.6.2 validation](VALIDATION-v0.6.2.md).
 
+### Persistent goals
+
+The native Antigravity `/goal` remains available inside the TUI. The shell-level `wow-agy goal` command adds a Codex-style durable state machine, automatic continuation in the same Antigravity conversation, token budgets, and explicit lifecycle controls:
+
+```bash
+wow-agy goal "Make every test pass and report concrete verification evidence"
+wow-agy goal --tokens 200000 "Find the performance regression and verify the fix"
+wow-agy goal                  # inspect the current workspace goal
+wow-agy goal status --json
+wow-agy goal pause
+wow-agy goal edit "Revised completion criteria"
+wow-agy goal resume
+wow-agy goal resume --tokens 300000
+wow-agy goal clear
+wow-agy goal history
+```
+
+One goal is current per working directory. Statuses are `active`, `paused`, `blocked`, `usage_limited`, `budget_limited`, and `complete`; the same blocker must recur for three consecutive turns before the controller marks it blocked. `Ctrl+C` preserves the goal as paused. State, token/time usage, the conversation ID, and evidence are stored in `~/.local/state/wow-agy/goals.sqlite3` by default.
+
+This does not inject Codex code into Google's binary. It is an external controller over Antigravity's documented `stream-json`, structured output, and `--conversation` interfaces, so account entitlements, quotas, server response policy, and tool protections remain unchanged.
+
 ## Windows installation
 
 Install Python 3.10 or newer. Finish ongoing work, close Antigravity and run from this repository folder:

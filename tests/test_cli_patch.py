@@ -168,6 +168,36 @@ class WowAgyLauncherTests(unittest.TestCase):
                 result = self.run_launcher([command])
                 self.assertEqual(result["args"], [command])
 
+    def test_goal_is_dispatched_to_the_persistent_goal_manager(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fake_runtime = Path(folder) / "fake-agy"
+            fake_runtime.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            fake_runtime.chmod(0o755)
+            fake_manager = Path(folder) / "goal-manager.py"
+            fake_manager.write_text(
+                "import json, os, sys\n"
+                "print(json.dumps({'args': sys.argv[1:], "
+                "'runtime': os.environ.get('WOW_AGY_RUNTIME'), "
+                "'relaxed': os.environ.get('AGY_CLI_DISABLE_SAFETY_FILTERING')}))\n",
+                encoding="utf-8",
+            )
+            environment = dict(
+                os.environ,
+                WOW_AGY_RUNTIME=str(fake_runtime),
+                WOW_AGY_GOAL_MANAGER=str(fake_manager),
+            )
+            result = subprocess.run(
+                [str(ROOT / "wow-agy"), "goal", "status", "--json"],
+                check=True,
+                capture_output=True,
+                text=True,
+                env=environment,
+            )
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["args"], ["status", "--json"])
+            self.assertEqual(payload["runtime"], str(fake_runtime))
+            self.assertEqual(payload["relaxed"], "1")
+
 
 if __name__ == "__main__":
     unittest.main()

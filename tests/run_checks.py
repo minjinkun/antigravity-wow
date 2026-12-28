@@ -18,6 +18,7 @@ commands = [
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_agent_overlay.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_binary_patch.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_cli_patch.py', '-v'],
+    [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_goal_manager.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_reviewed_client.py', '-v'],
     [sys.executable, 'tests/export_native_fixture.py'],
     [node, 'tests/test_ui.cjs'],

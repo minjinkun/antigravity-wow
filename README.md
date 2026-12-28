@@ -7,6 +7,7 @@ Antigravity WOW는 Google Antigravity의 검토된 특정 빌드에만 적용되
 ## 프로젝트 구성
 
 - `wow-agy`: 공식 Linux CLI의 검증된 전용 사본에서 사이버 작업에 직접 관여하는 `recon`, `remote_code_exec` coverage만 해제합니다.
+- 영속 Goal: Antigravity의 문서화된 headless stream과 대화 재개 기능 위에 Codex식 목표 상태, 자동 후속 턴, 토큰 예산과 중단·재개를 추가합니다.
 - Windows 네이티브 패치: 원본을 백업한 뒤 같은 세 Guardian 경로를 조정하며, 상태 확인과 바이트 단위 복원을 지원합니다.
 - 한국어 UI: Windows 앱의 메뉴, 버튼, 권한 설명과 오류 안내를 번역합니다. 대화 본문·코드·터미널·입력값·외부 웹 페이지는 번역하지 않습니다.
 - 보안 규칙: Antigravity의 기본 에이전트와 시스템 프롬프트는 유지하고, 구체적 분석·검증·로컬 데이터 보호 지침만 짧게 추가합니다.
@@ -38,6 +39,32 @@ wow-agy
 WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
 WOW_AGY_AGENT=my-agent wow-agy
 ```
+
+### Codex식 영속 Goal
+
+Antigravity의 내장 `/goal`은 TUI 안에서 그대로 사용할 수 있습니다. `wow-agy goal`은 그 기능과 별개로 목표를 로컬에 영속화하고, 한 턴이 끝나도 같은 대화를 자동으로 재개합니다.
+
+```bash
+# 목표 생성 후 완료·차단·예산 도달까지 자동 실행
+wow-agy goal "전체 테스트를 통과시키고 변경 근거를 보고해"
+
+# 토큰 예산 지정
+wow-agy goal --tokens 200000 "성능 회귀 원인을 찾고 벤치마크로 검증해"
+
+# 현재 작업 디렉터리의 목표 관리
+wow-agy goal                 # status와 동일
+wow-agy goal status --json
+wow-agy goal pause
+wow-agy goal edit "수정된 완료 조건"
+wow-agy goal resume
+wow-agy goal resume --tokens 300000
+wow-agy goal clear
+wow-agy goal history
+```
+
+목표는 작업 디렉터리별로 하나가 활성화되며 상태는 `active`, `paused`, `blocked`, `usage_limited`, `budget_limited`, `complete`입니다. 에이전트가 같은 blocker를 세 번 연속 보고해야 `blocked`가 됩니다. `Ctrl+C`는 실행 중인 목표를 삭제하지 않고 `paused`로 보존합니다. 토큰·경과시간·대화 ID와 검증 근거는 기본적으로 `~/.local/state/wow-agy/goals.sqlite3`에 저장됩니다.
+
+이 기능은 Google 바이너리에 Codex 코드를 삽입하지 않습니다. 공식 `stream-json`, structured output과 `--conversation`을 조합하는 외부 상태 머신이므로 Google의 모델 권한, 할당량, 응답 정책과 도구 보호는 바뀌지 않습니다. 실행 중 목표는 별도 터미널에서 `wow-agy goal pause`로 멈출 수 있습니다.
 
 기본값을 개별적으로 끄려면 다음처럼 실행합니다.
 

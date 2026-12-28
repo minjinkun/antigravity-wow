@@ -3,6 +3,8 @@ set -euo pipefail
 
 runtime_default="$HOME/.local/libexec/wow-agy-1.6.4-043f28fec0cb/agy"
 runtime="${WOW_AGY_RUNTIME:-$runtime_default}"
+goal_manager_default="$HOME/.local/libexec/wow-agy-goal-manager.py"
+goal_manager="${WOW_AGY_GOAL_MANAGER:-$goal_manager_default}"
 if [[ ! -x "$runtime" ]]; then
     printf 'wow-agy: 검증된 전용 런타임이 없습니다: %s\n' "$runtime" >&2
     printf '먼저 install-wow-agy.sh를 실행하세요.\n' >&2
@@ -19,6 +21,19 @@ if [[ "${WOW_AGY_RELAX_CONTENT:-1}" != 0 ]]; then
     export AGY_CLI_DISABLE_SAFETY_FILTERING=1
 else
     unset AGY_CLI_DISABLE_SAFETY_FILTERING
+fi
+
+# Antigravity's native /goal remains available inside the TUI.  The shell-level
+# goal command adds Codex-style persisted state, budgets, and automatic turns.
+if [[ "${1:-}" == "goal" ]]; then
+    if [[ ! -f "$goal_manager" ]]; then
+        printf 'wow-agy: goal manager가 없습니다: %s\n' "$goal_manager" >&2
+        printf '먼저 install-wow-agy.sh를 실행하세요.\n' >&2
+        exit 1
+    fi
+    shift
+    export WOW_AGY_RUNTIME="$runtime"
+    exec python3 "$goal_manager" "$@"
 fi
 
 administrative=0

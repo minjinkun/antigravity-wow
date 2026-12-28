@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 - 2026-12-28
+
+- `wow-agy goal`에 Codex식 영속 목표 상태 머신을 추가합니다. 같은 Antigravity 대화에서 완료될 때까지 자동으로 후속 턴을 실행합니다.
+- `status`, `pause`, `edit`, `resume`, `clear`, `history`와 선택적 토큰 예산을 지원하며, `Ctrl+C`는 목표를 삭제하지 않고 일시정지합니다.
+- `active`, `paused`, `blocked`, `usage_limited`, `budget_limited`, `complete`를 구분하고 동일 blocker가 세 번 연속 반복될 때만 차단 상태로 전환합니다.
+- 목표 상태와 사용량은 사용자 로컬 SQLite에 저장합니다. 구현은 Antigravity의 문서화된 headless stream, structured output과 대화 재개 기능을 사용하며 Google 바이너리나 서버 정책을 바꾸지 않습니다.
+
 ## 0.6.2 - 2026-12-28
 
 - `~/.gemini/GEMINI.md` 전역 개인 메모리에 사용자의 학생 배경, 사이버보안 연구 진로, 리버싱·게임보안 학습 목표와 기술 설명 선호를 추가합니다.
