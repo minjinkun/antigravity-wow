@@ -44,9 +44,8 @@ class GogoPluginInstallerTests(unittest.TestCase):
         shutil.copytree(SOURCE_PLUGIN, self.source)
         self.target = self.root / "installed" / "wow-gogo"
         self.state = self.root / "state" / "manifest.json"
-        self.agy = self.root / "agy"
+        self.agy = self.root / "agy.py"
         self.agy.write_text(FAKE_AGY, encoding="utf-8")
-        self.agy.chmod(0o755)
         self.environment = dict(os.environ, FAKE_PLUGIN_TARGET=str(self.target))
 
     def tearDown(self):

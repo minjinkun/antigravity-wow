@@ -87,7 +87,7 @@ CLI 런타임 검사는 ELF 구조와 Go `pclntab`의 271,499개 함수에서 Gu
 Windows 10/11 x64에서는 PowerShell 한 줄로 공식 Antigravity CLI, 필요한 Python 3.12, 검증된 private runtime, 보안 규칙·사용자 메모리와 `/gogo` 플러그인을 설치할 수 있습니다. 이미 설치된 공식 CLI와 Python이 있으면 그대로 검증해 사용합니다.
 
 ```powershell
-irm https://raw.githubusercontent.com/minjinkun/antigravity-wow/v0.9.0/bootstrap-wow-agy-windows.ps1 | iex
+irm https://raw.githubusercontent.com/minjinkun/antigravity-wow/v0.9.1/bootstrap-wow-agy-windows.ps1 | iex
 ```
 
 새 PowerShell 또는 CMD를 연 뒤 Linux와 동일하게 실행합니다.

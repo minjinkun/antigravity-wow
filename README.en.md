@@ -48,7 +48,7 @@ For a conversation that was already open during installation, run `/skills reloa
 On Windows 10/11 x64, this pinned PowerShell bootstrap installs the official Antigravity CLI and Python 3.12 when absent, then installs the reviewed private runtime, additive rule, user memory, launcher, and `/gogo` plugin:
 
 ```powershell
-irm https://raw.githubusercontent.com/minjinkun/antigravity-wow/v0.9.0/bootstrap-wow-agy-windows.ps1 | iex
+irm https://raw.githubusercontent.com/minjinkun/antigravity-wow/v0.9.1/bootstrap-wow-agy-windows.ps1 | iex
 ```
 
 Open a new PowerShell or Command Prompt and run `wow-agy login`, followed by `wow-agy`. The interactive `/gogo` commands are the same as on Linux.

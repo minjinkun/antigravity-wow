@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 - 2026-12-28
+
+- Windows CI에서도 plugin installer fixture를 Python으로 직접 실행하고 Linux 전용 legacy shell Goal 검사를 분리합니다.
+- Windows 한 줄 부트스트랩을 녹색 검증 태그 `v0.9.1`에 고정합니다.
+
 ## 0.9.0 - 2026-12-28
 
 - Windows x64용 `wow-agy` private CLI runtime, Python 실행기와 설치·상태·복원 흐름을 추가합니다.

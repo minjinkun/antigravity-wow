@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 
@@ -69,7 +70,10 @@ def write_manifest(path: Path, value: dict) -> None:
 
 
 def run_agy(agy: Path, *arguments: str) -> None:
-    result = subprocess.run([str(agy), *arguments], text=True, capture_output=True)
+    command = [str(agy), *arguments]
+    if agy.suffix.casefold() == ".py":
+        command = [sys.executable, str(agy), *arguments]
+    result = subprocess.run(command, text=True, capture_output=True)
     if result.returncode:
         raise PluginError(
             f"agy {' '.join(arguments)} failed: {(result.stderr or result.stdout).strip()}"

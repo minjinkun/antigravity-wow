@@ -56,7 +56,7 @@ $state = Join-Path $base 'state'
 $temporary = Join-Path $env:TEMP ('antigravity-wow-' + [guid]::NewGuid())
 $archive = Join-Path $temporary 'source.zip'
 $expanded = Join-Path $temporary 'expanded'
-$revision = 'v0.9.0'
+$revision = 'v0.9.1'
 try {
     New-Item -ItemType Directory -Path $temporary -Force | Out-Null
     Invoke-WebRequest "https://github.com/minjinkun/antigravity-wow/archive/refs/tags/$revision.zip" -OutFile $archive

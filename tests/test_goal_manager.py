@@ -96,6 +96,7 @@ print(json.dumps({"event": "result", "result": payload}), flush=True)
 '''
 
 
+@unittest.skipIf(os.name == "nt", "The legacy shell goal controller is Linux-only")
 class GoalManagerIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
