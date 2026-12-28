@@ -88,3 +88,18 @@ jobs:
           & "$env:LOCALAPPDATA\agy\bin\wow-agy.cmd" --version
           .\install-wow-agy-windows.ps1 -Action status -Agy .fixtures\agy.exe -Python $python -StateRoot $state
           .\install-wow-agy-windows.ps1 -Action restore -Agy .fixtures\agy.exe -Python $python -StateRoot $state
+
+  windows-bootstrap:
+    if: github.ref == 'refs/tags/v0.9.1'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - shell: powershell
+        run: |
+          irm https://raw.githubusercontent.com/minjinkun/antigravity-wow/v0.9.1/bootstrap-wow-agy-windows.ps1 | iex
+          & "$env:LOCALAPPDATA\agy\bin\wow-agy.cmd" --version
+          $source = Join-Path $env:LOCALAPPDATA 'AntigravityWOW\source\install-wow-agy-windows.ps1'
+          & $source -Action status
+          & $source -Action restore
