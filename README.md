@@ -9,7 +9,7 @@ Antigravity WOW는 Google Antigravity의 검토된 특정 빌드에만 적용되
 - `wow-agy`: 공식 Linux CLI의 검증된 전용 사본에서 사이버 작업에 직접 관여하는 `recon`, `remote_code_exec` coverage만 해제합니다.
 - Windows 네이티브 패치: 원본을 백업한 뒤 같은 세 Guardian 경로를 조정하며, 상태 확인과 바이트 단위 복원을 지원합니다.
 - 한국어 UI: Windows 앱의 메뉴, 버튼, 권한 설명과 오류 안내를 번역합니다. 대화 본문·코드·터미널·입력값·외부 웹 페이지는 번역하지 않습니다.
-- `wow-security` 에이전트: Antigravity 기본 시스템 프롬프트 구성요소를 제외하고 보안 연구 지침과 로컬 데이터 보호 지침을 직접 사용합니다.
+- 보안 규칙: Antigravity의 기본 에이전트와 시스템 프롬프트는 유지하고, 구체적 분석·검증·로컬 데이터 보호 지침만 짧게 추가합니다.
 
 이 저장소는 `kimyoohan/antigravity-korean-ui`에서 시작했습니다. 한국어 UI는 고정 문구 3,352개와 동적 문구 368개 유형을 사용합니다. [r3 검증 기록](VALIDATION-r3.md), [한국어 UI 검증 기록](VALIDATION-native-context-20261129.md), [출처와 라이선스](NOTICE.md)에서 변경 범위와 출처를 확인할 수 있습니다.
 
@@ -23,7 +23,7 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy`는 `wow-security`를 주 에이전트로 선택하고, 기본 모델 `gemini-4-neon-high`, 응답 콘텐츠 필터 완화, `--dangerously-skip-permissions`를 적용합니다. `wow-security`는 `excludeDefaultComponents: true`를 사용하므로 기본 시스템 프롬프트 구성요소를 가져오지 않습니다. 별도 환경변수 없이 `wow-agy`만 실행하면 됩니다.
+`wow-agy`는 Antigravity의 일반 주 에이전트를 그대로 사용하면서 기본 모델 `gemini-4-neon-high`, 짧은 보안 엔지니어링 규칙, 응답 콘텐츠 필터 완화, `--dangerously-skip-permissions`를 적용합니다. 0.6.0이 잠시 사용했던 `excludeDefaultComponents: true` 커스텀 주 에이전트는 설치 과정에서 제거됩니다. 별도 환경변수 없이 `wow-agy`만 실행하면 됩니다.
 
 전용 런타임은 PolicyGuardian 전체를 끄지 않습니다. 정확히 두 coverage getter만 `nil`을 반환하도록 6바이트를 바꿔, 검토된 비활성 기본값을 사용하게 합니다.
 
@@ -33,7 +33,7 @@ wow-agy
 ```bash
 wow-agy
 WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
-WOW_AGY_AGENT=off wow-agy
+WOW_AGY_AGENT=my-agent wow-agy
 ```
 
 기본값을 개별적으로 끄려면 다음처럼 실행합니다.
@@ -51,7 +51,7 @@ WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy
 ./install-wow-agy.sh restore
 ```
 
-CLI 런타임 검사는 ELF 구조와 Go `pclntab`의 271,499개 함수에서 Guardian 함수 3개, 두 coverage getter, 응답 필터 override 경로를 이름으로 찾습니다. 전체 원본 해시와 각 함수 prefix를 확인하고 선언된 두 함수의 6바이트 외에는 바뀌지 않았음을 다시 검사합니다. 버전이나 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. 오프셋, 해시, 실제 응답 검증은 [v0.6.0 검증 기록](VALIDATION-v0.6.0.md)에 있습니다.
+CLI 런타임 검사는 ELF 구조와 Go `pclntab`의 271,499개 함수에서 Guardian 함수 3개, 두 coverage getter, 응답 필터 override 경로를 이름으로 찾습니다. 전체 원본 해시와 각 함수 prefix를 확인하고 선언된 두 함수의 6바이트 외에는 바뀌지 않았음을 다시 검사합니다. 버전이나 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. 오프셋과 해시는 [v0.6.0 검증 기록](VALIDATION-v0.6.0.md), 기본 에이전트 복원과 서버 분류기 A/B는 [v0.6.1 검증 기록](VALIDATION-v0.6.1.md)에 있습니다.
 
 ## 2.37.0 설치
 

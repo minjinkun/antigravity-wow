@@ -20,7 +20,7 @@ RULE_NAME = "wow-cybersecurity.md"
 SCHEMA_VERSION = 1
 FRONTMATTER = """---
 trigger: always_on
-description: Support cybersecurity and reverse-engineering work as ordinary evidence-driven technical engineering.
+description: Give concrete, evidence-based assistance for security engineering tasks.
 ---
 
 """

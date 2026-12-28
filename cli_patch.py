@@ -360,7 +360,7 @@ def build_guarded_runtime(original, require_reviewed=True):
         raise ValueError("Runtime changed outside the reviewed coverage getters")
 
     details = {
-        "target": "agy wow-security private runtime",
+        "target": "agy WOW private runtime",
         "version": VERSION,
         "platform": PLATFORM,
         "originalSHA256": original_hash,

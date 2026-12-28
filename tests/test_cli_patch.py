@@ -108,7 +108,6 @@ class WowAgyLauncherTests(unittest.TestCase):
             result["args"],
             [
                 "--model", "gemini-4-neon-high",
-                "--agent", "wow-security",
                 "--dangerously-skip-permissions",
                 "-p", "hello",
             ],
@@ -121,7 +120,6 @@ class WowAgyLauncherTests(unittest.TestCase):
         self.assertEqual(
             result["args"],
             [
-                "--agent", "wow-security",
                 "--model=gemini-4-neon-low", "--mode=accept-edits", "-p", "hello",
             ],
         )
@@ -131,10 +129,13 @@ class WowAgyLauncherTests(unittest.TestCase):
         self.assertNotIn("wow-security", result["args"])
         self.assertEqual(result["args"].count("--agent=other"), 1)
 
-    def test_default_agent_can_be_disabled(self):
-        result = self.run_launcher(["-p", "hello"], WOW_AGY_AGENT="off")
-        self.assertNotIn("--agent", result["args"])
-        self.assertNotIn("wow-security", result["args"])
+    def test_normal_agent_is_default_and_custom_agent_is_opt_in(self):
+        normal = self.run_launcher(["-p", "hello"])
+        self.assertNotIn("--agent", normal["args"])
+        custom = self.run_launcher(["-p", "hello"], WOW_AGY_AGENT="other")
+        self.assertEqual(custom["args"][:2], ["--model", "gemini-4-neon-high"])
+        self.assertIn("--agent", custom["args"])
+        self.assertIn("other", custom["args"])
 
     def test_relaxed_content_and_yolo_can_be_disabled_together(self):
         result = self.run_launcher(

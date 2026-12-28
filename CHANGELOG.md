@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 - 2026-12-28
+
+- Antigravity의 일반 주 에이전트와 기본 시스템 구성요소를 다시 사용하고, 짧은 보안 엔지니어링 전역 규칙만 누적합니다.
+- 0.6.0의 `wow-security` 커스텀 주 에이전트가 설치돼 있으면 업그레이드 중 원래 상태로 복원합니다.
+- Code Assist SSE의 민감한 본문 없이 `metadata.safetySignals`를 비교해, 차단 요청은 `agent_misalignment_response_generation=VIOLATIVE`, 정상 보안 질문은 `NON_VIOLATIVE`임을 확인했습니다.
+
 ## 0.5.1 - 2026-12-28
 
 - `wow-agy`만 실행해도 응답 필터 override와 `--dangerously-skip-permissions`를 기본 적용합니다.

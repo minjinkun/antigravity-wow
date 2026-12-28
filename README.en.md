@@ -8,7 +8,7 @@ This repository started from `kimyoohan/antigravity-korean-ui`. It retains 3,352
 
 ## Linux CLI
 
-The reviewed target is Antigravity CLI 1.5.30 for Linux amd64. The installer preserves the official `agy` binary and creates a byte-identical versioned runtime after checking its full hash, three Guardian functions, and the independent response-filter override path.
+The reviewed target is Antigravity CLI 1.6.4 for Linux amd64. The installer preserves the official `agy` binary and creates a private runtime after checking its full hash, three Guardian functions, two selectively disabled coverage getters, and the independent response-filter override path.
 
 ```bash
 ./install-wow-agy.sh
@@ -16,7 +16,7 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy` defaults to `gemini-4-neon-high`, the reviewed CLI's response-filter override, and `--dangerously-skip-permissions`; running `wow-agy` is sufficient. The runtime's Guardian functions remain byte-identical to the official binary. Use `WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy` to disable both defaults and return to `auto` execution. Account model availability and server-side policy remain unchanged.
+`wow-agy` keeps Antigravity's normal main agent and adds a short security-engineering rule. It defaults to `gemini-4-neon-high`, the reviewed CLI's response-filter override, and `--dangerously-skip-permissions`; running `wow-agy` is sufficient. The private runtime disables only the reviewed `recon` and `remote_code_exec` coverage getters while retaining local secret, file, destructive-action, supply-chain, and post-execution protections. Use `WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy` to disable both launcher defaults and return to `auto` execution. Account model availability and server-side policy remain unchanged. See the [0.6.1 validation](VALIDATION-v0.6.1.md).
 
 ## Windows installation
 

@@ -54,7 +54,9 @@ if [[ "$administrative" == 0 ]]; then
     if [[ "$explicit_model" == 0 && -n "$model" && "$model" != "off" ]]; then
         prefix+=(--model "$model")
     fi
-    agent="${WOW_AGY_AGENT:-wow-security}"
+    # Keep Antigravity's normal main agent by default. A custom agent remains
+    # available only when the caller explicitly selects one.
+    agent="${WOW_AGY_AGENT:-off}"
     if [[ "$explicit_agent" == 0 && -n "$agent" && "$agent" != "off" ]]; then
         prefix+=(--agent "$agent")
     fi

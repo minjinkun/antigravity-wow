@@ -1,6 +1,6 @@
 {
   "name": "antigravity-wow-checks",
-  "version": "0.5.1",
+  "version": "0.6.1",
   "private": true,
   "description": "Development-only checks for the Antigravity WOW patch toolkit",
   "scripts": {
