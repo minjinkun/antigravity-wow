@@ -6,6 +6,8 @@
 .agent-overlay-state/
 .memory-overlay-state/
 .gogo-plugin-state/
+.cli-patch-state-windows/
+.windows-install-state/
 .test-work/
 .release-work/
 .auto-state/

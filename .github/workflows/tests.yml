@@ -37,3 +37,45 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s tests -p test_cli_patch.py -v
+
+  windows-cli:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache@v4
+        id: agy-cache
+        with:
+          path: .fixtures/agy.exe
+          key: agy-windows-x64-1.6.4-a96005a611213c9136a0d54c3b842076c
+      - if: steps.agy-cache.outputs.cache-hit != 'true'
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Path .fixtures -Force | Out-Null
+          Invoke-WebRequest 'https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/windows-x64/cli_windows_x64.exe' -OutFile .fixtures/agy.exe
+      - shell: powershell
+        run: |
+          $actual = (Get-FileHash .fixtures/agy.exe -Algorithm SHA256).Hash.ToLower()
+          if ($actual -ne 'a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018') { throw "Unexpected agy.exe: $actual" }
+      - shell: powershell
+        env:
+          WOW_AGY_WINDOWS_FIXTURE: ${{ github.workspace }}\.fixtures\agy.exe
+        run: |
+          $parseErrors = @()
+          foreach ($script in @('bootstrap-wow-agy-windows.ps1', 'install-wow-agy-windows.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors)
+            $parseErrors += $errors
+          }
+          if ($parseErrors.Count -gt 0) { throw ($parseErrors | Out-String) }
+          python -m unittest tests.test_cli_patch_windows tests.test_windows_install -v
+      - shell: powershell
+        run: |
+          $state = Join-Path $env:RUNNER_TEMP 'wow-agy-state'
+          .\install-wow-agy-windows.ps1 -Action install -Agy .fixtures\agy.exe -Python (Get-Command python.exe).Source -StateRoot $state
+          & "$env:LOCALAPPDATA\agy\bin\wow-agy.cmd" --version
+          .\install-wow-agy-windows.ps1 -Action status -Agy .fixtures\agy.exe -Python (Get-Command python.exe).Source -StateRoot $state
+          .\install-wow-agy-windows.ps1 -Action restore -Agy .fixtures\agy.exe -Python (Get-Command python.exe).Source -StateRoot $state

@@ -82,7 +82,40 @@ WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy
 
 CLI 런타임 검사는 ELF 구조와 Go `pclntab`의 271,499개 함수에서 Guardian 함수 3개, 두 coverage getter, 응답 필터 override 경로를 이름으로 찾습니다. 전체 원본 해시와 각 함수 prefix를 확인하고 선언된 두 함수의 6바이트 외에는 바뀌지 않았음을 다시 검사합니다. 버전이나 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. 오프셋과 해시는 [v0.6.0 검증 기록](VALIDATION-v0.6.0.md), 기본 에이전트 복원과 서버 분류기 A/B는 [v0.6.1 검증 기록](VALIDATION-v0.6.1.md)에 있습니다.
 
-## 2.37.0 설치
+## Windows CLI: wow-agy + `/gogo`
+
+Windows 10/11 x64에서는 PowerShell 한 줄로 공식 Antigravity CLI, 필요한 Python 3.12, 검증된 private runtime, 보안 규칙·사용자 메모리와 `/gogo` 플러그인을 설치할 수 있습니다. 이미 설치된 공식 CLI와 Python이 있으면 그대로 검증해 사용합니다.
+
+```powershell
+irm https://raw.githubusercontent.com/minjinkun/antigravity-wow/v0.9.0/bootstrap-wow-agy-windows.ps1 | iex
+```
+
+새 PowerShell 또는 CMD를 연 뒤 Linux와 동일하게 실행합니다.
+
+```powershell
+wow-agy login
+wow-agy
+```
+
+```text
+/gogo 전체 테스트를 통과시키고 검증해
+/gogo status
+/gogo pause
+/gogo resume
+```
+
+Windows 포트는 공식 x64 CLI 1.6.4 전체 SHA-256 `a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018`만 받습니다. 공식 `agy.exe`는 수정하지 않고 `%LOCALAPPDATA%\agy\wow\` 아래 private copy만 실행합니다. ARM64와 다른 CLI 버전은 추정 패치하지 않습니다.
+
+상태 확인과 제거:
+
+```powershell
+& "$env:LOCALAPPDATA\AntigravityWOW\source\install-wow-agy-windows.ps1" status
+& "$env:LOCALAPPDATA\AntigravityWOW\source\install-wow-agy-windows.ps1" restore
+```
+
+소스는 `%LOCALAPPDATA%\AntigravityWOW\source`, 백업과 설치 기록은 `%LOCALAPPDATA%\AntigravityWOW\state`에 남습니다. 설치 후 사용자가 launcher, plugin, 전역 규칙이나 메모리를 수정했다면 제거·업그레이드가 해당 파일을 덮어쓰지 않고 중단합니다.
+
+## Windows App 2.37.0 설치
 
 검토 대상은 Windows x64 원본 두 파일입니다.
 

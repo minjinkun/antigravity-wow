@@ -43,7 +43,24 @@ State is stored in `~/.local/state/wow-agy/gogo.sqlite3` with mode `0600`. The p
 
 For a conversation that was already open during installation, run `/skills reload` once or open a new `wow-agy` conversation so `/gogo` appears in the command list.
 
-## Windows installation
+## Windows CLI: wow-agy + `/gogo`
+
+On Windows 10/11 x64, this pinned PowerShell bootstrap installs the official Antigravity CLI and Python 3.12 when absent, then installs the reviewed private runtime, additive rule, user memory, launcher, and `/gogo` plugin:
+
+```powershell
+irm https://raw.githubusercontent.com/minjinkun/antigravity-wow/v0.9.0/bootstrap-wow-agy-windows.ps1 | iex
+```
+
+Open a new PowerShell or Command Prompt and run `wow-agy login`, followed by `wow-agy`. The interactive `/gogo` commands are the same as on Linux.
+
+The Windows port accepts only the complete official x64 CLI 1.6.4 SHA-256 `a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018`. It preserves the official `agy.exe` and runs a private copy under `%LOCALAPPDATA%\agy\wow`. ARM64 and unknown releases are rejected.
+
+```powershell
+& "$env:LOCALAPPDATA\AntigravityWOW\source\install-wow-agy-windows.ps1" status
+& "$env:LOCALAPPDATA\AntigravityWOW\source\install-wow-agy-windows.ps1" restore
+```
+
+## Windows App installation
 
 Install Python 3.10 or newer. Finish ongoing work, close Antigravity and run from this repository folder:
 

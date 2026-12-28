@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 - 2026-12-28
+
+- Windows x64용 `wow-agy` private CLI runtime, Python 실행기와 설치·상태·복원 흐름을 추가합니다.
+- 공식 Windows CLI 1.6.4 PE의 전체 해시와 299,463개 Go 심볼을 검증하고 Linux와 동일하게 `remote_code_exec`, `recon` getter의 선언된 6바이트만 변경합니다.
+- Windows `cmd.exe` hook에서 `/gogo`가 동작하도록 검증된 Python 절대 경로를 플러그인에 기록합니다.
+- 공식 CLI와 Python이 없으면 준비하고 고정된 v0.9.0 소스를 설치하는 PowerShell 한 줄 부트스트랩을 추가합니다.
+
 ## 0.8.0 - 2026-12-28
 
 - `wow-agy`의 평상시 대화 입력창에 `/gogo` Skill을 추가하고 별도 headless 실행 없이 같은 내부 agent loop에서 목표를 계속합니다.
