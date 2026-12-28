@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-runtime_default="$HOME/.local/libexec/wow-agy-1.5.30-54665b3dac74/agy"
+runtime_default="$HOME/.local/libexec/wow-agy-1.6.4-043f28fec0cb/agy"
 runtime="${WOW_AGY_RUNTIME:-$runtime_default}"
 if [[ ! -x "$runtime" ]]; then
     printf 'wow-agy: 검증된 전용 런타임이 없습니다: %s\n' "$runtime" >&2
@@ -23,7 +23,7 @@ fi
 
 administrative=0
 case "${1:-}" in
-    acp|agent|agents|changelog|conversations|help|install|login|logout|mcp|mic-serve|models|plugin|plugins|remote-control|update|usage)
+    acp|agent|agents|agentview|changelog|conversations|help|install|login|logout|mcp|mic-serve|models|plugin|plugins|remote-control|server|update|usage)
         administrative=1
         ;;
 esac
@@ -38,10 +38,12 @@ done
 prefix=()
 if [[ "$administrative" == 0 ]]; then
     explicit_model=0
+    explicit_agent=0
     explicit_permissions=0
     for argument in "$@"; do
         case "$argument" in
             --model|--model=*) explicit_model=1 ;;
+            --agent|--agent=*) explicit_agent=1 ;;
             --dangerously-skip-permissions|--sandbox|--sandbox=*|--mode|--mode=*)
                 explicit_permissions=1
                 ;;
@@ -51,6 +53,10 @@ if [[ "$administrative" == 0 ]]; then
     model="${WOW_AGY_MODEL:-gemini-4-neon-high}"
     if [[ "$explicit_model" == 0 && -n "$model" && "$model" != "off" ]]; then
         prefix+=(--model "$model")
+    fi
+    agent="${WOW_AGY_AGENT:-wow-security}"
+    if [[ "$explicit_agent" == 0 && -n "$agent" && "$agent" != "off" ]]; then
+        prefix+=(--agent "$agent")
     fi
     if [[ "$explicit_permissions" == 0 ]]; then
         if [[ "${WOW_AGY_YOLO:-1}" != 0 ]]; then

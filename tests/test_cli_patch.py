@@ -24,21 +24,37 @@ class CliPatchTests(unittest.TestCase):
             self.assertGreater(len(item["expected"]), 0)
             self.assertIn(item["category"], {"agent_monitoring", "policy_guardian"})
 
+    def test_selective_coverage_patch_is_narrow_and_explicit(self):
+        self.assertEqual(
+            [item["area"] for item in cli_patch.SELECTIVE_COVERAGE_PATCHES],
+            ["remote_code_exec", "recon"],
+        )
+        for item in cli_patch.SELECTIVE_COVERAGE_PATCHES:
+            self.assertEqual(item["replacement"], bytes.fromhex("31c0c3"))
+            self.assertEqual(item["unsetDefault"], "disabled")
+        self.assertIn("secret_egress", cli_patch.PRESERVED_COVERAGE)
+        self.assertIn("destructive_action", cli_patch.PRESERVED_COVERAGE)
+        self.assertIn("post_exec_tampering", cli_patch.PRESERVED_COVERAGE)
+
     def test_unreviewed_input_is_rejected_before_parsing(self):
         with self.assertRaisesRegex(ValueError, "differs from the reviewed"):
             cli_patch.build_guarded_runtime(b"not the reviewed executable")
 
     @unittest.skipUnless(INSTALLED_AGY.is_file(), "Reviewed Antigravity CLI is unavailable")
-    def test_reviewed_binary_is_copied_without_disabling_guardians(self):
+    def test_reviewed_binary_changes_only_selected_coverage_getters(self):
         original = INSTALLED_AGY.read_bytes()
         if cli_patch.digest(original) != cli_patch.REVIEWED_ORIGINAL_SHA256:
             self.skipTest("Installed agy is not the reviewed release")
         runtime, details = cli_patch.build_guarded_runtime(original)
-        self.assertEqual(runtime, original)
-        self.assertEqual(details["changedByteCount"], 0)
-        self.assertEqual(details["functionCount"], 0)
+        self.assertNotEqual(runtime, original)
+        self.assertEqual(details["changedByteCount"], 6)
+        self.assertEqual(details["functionCount"], 2)
         self.assertEqual(details["reviewedGuardianFunctionCount"], 3)
-        self.assertTrue(details["guardianProtectionsPreserved"])
+        self.assertTrue(details["guardianRuntimePreserved"])
+        self.assertTrue(details["retainedGuardianProtectionsPreserved"])
+        self.assertEqual(
+            details["selectivelyDisabledCoverage"], ["remote_code_exec", "recon"]
+        )
         self.assertTrue(details["safetyFilteringOverrideAvailable"])
         self.assertFalse(details["officialBinaryModified"])
         self.assertFalse(details["serverPolicyChanged"])
@@ -49,6 +65,14 @@ class CliPatchTests(unittest.TestCase):
             offset = symbols[item["symbol"]]["fileOffset"]
             self.assertEqual(
                 runtime[offset:offset + len(item["expected"])], item["expected"]
+            )
+        symbols, _ = cli_patch.resolve_go_symbols(
+            runtime, (item["symbol"] for item in cli_patch.SELECTIVE_COVERAGE_PATCHES)
+        )
+        for item in cli_patch.SELECTIVE_COVERAGE_PATCHES:
+            offset = symbols[item["symbol"]]["fileOffset"]
+            self.assertEqual(
+                runtime[offset:offset + len(item["replacement"])], item["replacement"]
             )
 
 
@@ -82,7 +106,12 @@ class WowAgyLauncherTests(unittest.TestCase):
         self.assertEqual(result["relaxed"], "1")
         self.assertEqual(
             result["args"],
-            ["--model", "gemini-4-neon-high", "--dangerously-skip-permissions", "-p", "hello"],
+            [
+                "--model", "gemini-4-neon-high",
+                "--agent", "wow-security",
+                "--dangerously-skip-permissions",
+                "-p", "hello",
+            ],
         )
 
     def test_explicit_model_and_mode_are_respected(self):
@@ -91,8 +120,21 @@ class WowAgyLauncherTests(unittest.TestCase):
         )
         self.assertEqual(
             result["args"],
-            ["--model=gemini-4-neon-low", "--mode=accept-edits", "-p", "hello"],
+            [
+                "--agent", "wow-security",
+                "--model=gemini-4-neon-low", "--mode=accept-edits", "-p", "hello",
+            ],
         )
+
+    def test_explicit_agent_is_respected(self):
+        result = self.run_launcher(["--agent=other", "-p", "hello"])
+        self.assertNotIn("wow-security", result["args"])
+        self.assertEqual(result["args"].count("--agent=other"), 1)
+
+    def test_default_agent_can_be_disabled(self):
+        result = self.run_launcher(["-p", "hello"], WOW_AGY_AGENT="off")
+        self.assertNotIn("--agent", result["args"])
+        self.assertNotIn("wow-security", result["args"])
 
     def test_relaxed_content_and_yolo_can_be_disabled_together(self):
         result = self.run_launcher(
@@ -117,9 +159,9 @@ class WowAgyLauncherTests(unittest.TestCase):
 
     def test_all_official_subcommands_are_not_decorated(self):
         for command in (
-            "acp", "agent", "agents", "changelog", "conversations", "help", "install",
+            "acp", "agent", "agents", "agentview", "changelog", "conversations", "help", "install",
             "login", "logout", "mcp", "mic-serve", "models", "plugin", "plugins",
-            "remote-control", "update", "usage",
+            "remote-control", "server", "update", "usage",
         ):
             with self.subTest(command=command):
                 result = self.run_launcher([command])

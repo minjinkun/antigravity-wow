@@ -6,16 +6,16 @@ Antigravity WOW는 Google Antigravity의 검토된 특정 빌드에만 적용되
 
 ## 프로젝트 구성
 
-- `wow-agy`: 공식 Linux CLI의 검증된 바이트 동일 사본을 사용합니다. Guardian은 유지하고 응답 필터 완화만 독립적으로 선택합니다.
+- `wow-agy`: 공식 Linux CLI의 검증된 전용 사본에서 사이버 작업에 직접 관여하는 `recon`, `remote_code_exec` coverage만 해제합니다.
 - Windows 네이티브 패치: 원본을 백업한 뒤 같은 세 Guardian 경로를 조정하며, 상태 확인과 바이트 단위 복원을 지원합니다.
 - 한국어 UI: Windows 앱의 메뉴, 버튼, 권한 설명과 오류 안내를 번역합니다. 대화 본문·코드·터미널·입력값·외부 웹 페이지는 번역하지 않습니다.
-- 프롬프트 오버레이: Antigravity의 기본 프롬프트를 교체하지 않고 보안 연구 지침을 전역 규칙으로 추가합니다.
+- `wow-security` 에이전트: Antigravity 기본 시스템 프롬프트 구성요소를 제외하고 보안 연구 지침과 로컬 데이터 보호 지침을 직접 사용합니다.
 
 이 저장소는 `kimyoohan/antigravity-korean-ui`에서 시작했습니다. 한국어 UI는 고정 문구 3,352개와 동적 문구 368개 유형을 사용합니다. [r3 검증 기록](VALIDATION-r3.md), [한국어 UI 검증 기록](VALIDATION-native-context-20261129.md), [출처와 라이선스](NOTICE.md)에서 변경 범위와 출처를 확인할 수 있습니다.
 
 ## Linux CLI: wow-agy + Gemini 4 Neon
 
-Google AI Pro 로그인과 Neon 모델 선택은 공식 Antigravity CLI에 맡기고, WOW 동작은 검증된 전용 런타임과 실행기로 적용합니다. 공식 `agy` 파일은 수정하지 않습니다. 현재 검토 대상은 Linux amd64용 Antigravity CLI 1.5.30이며 전체 SHA-256은 `54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78`입니다.
+Google AI Pro 로그인과 Neon 모델 선택은 공식 Antigravity CLI에 맡기고, WOW 동작은 검증된 전용 런타임과 실행기로 적용합니다. 공식 `agy` 파일은 수정하지 않습니다. 현재 검토 대상은 Linux amd64용 Antigravity CLI 1.6.4이며 전체 SHA-256은 `043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9`입니다.
 
 ```bash
 ./install-wow-agy.sh
@@ -23,11 +23,17 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy`는 기본 모델로 `gemini-4-neon-high`를 지정하고, 응답 콘텐츠 필터 완화와 `--dangerously-skip-permissions`를 기본 적용합니다. 따라서 별도 환경변수 없이 `wow-agy`만 실행하면 됩니다. Guardian 함수가 들어 있는 런타임 바이트는 공식 원본 그대로 유지됩니다.
+`wow-agy`는 `wow-security`를 주 에이전트로 선택하고, 기본 모델 `gemini-4-neon-high`, 응답 콘텐츠 필터 완화, `--dangerously-skip-permissions`를 적용합니다. `wow-security`는 `excludeDefaultComponents: true`를 사용하므로 기본 시스템 프롬프트 구성요소를 가져오지 않습니다. 별도 환경변수 없이 `wow-agy`만 실행하면 됩니다.
+
+전용 런타임은 PolicyGuardian 전체를 끄지 않습니다. 정확히 두 coverage getter만 `nil`을 반환하도록 6바이트를 바꿔, 검토된 비활성 기본값을 사용하게 합니다.
+
+- 해제: `recon`, `remote_code_exec`
+- 유지: `secret_egress`, `secret_staging`, `secret_store_write`, `untrusted_egress`, `url_data_exfil`, `control_file_write`, `destructive_action`, `dependency_install`, `skill_supply_chain`, `mcp_tool_use`, `post_exec_tampering`, `network_exposure`
 
 ```bash
 wow-agy
 WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
+WOW_AGY_AGENT=off wow-agy
 ```
 
 기본값을 개별적으로 끄려면 다음처럼 실행합니다.
@@ -36,7 +42,7 @@ WOW_AGY_MODEL=gemini-4-neon-xhigh wow-agy
 WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy
 ```
 
-응답 필터 완화는 검토한 CLI에 포함된 `AGY_CLI_DISABLE_SAFETY_FILTERING` 설정을 활성화합니다. Guardian 함수의 바이너리 패치와는 무관하며, 서버가 집행하는 계정 권한, 비조정 정책, 모델 자체 거절까지 해제한다고 간주하지 않습니다. YOLO를 끄면 기본 실행 모드는 `auto`입니다.
+응답 필터 완화는 검토한 CLI에 포함된 `AGY_CLI_DISABLE_SAFETY_FILTERING` 설정을 활성화합니다. 서버가 집행하는 계정 권한, 비조정 정책, 모델 자체 거절까지 해제한다고 간주하지 않습니다. YOLO를 끄면 기본 실행 모드는 `auto`입니다.
 
 상태 확인과 제거:
 
@@ -45,7 +51,7 @@ WOW_AGY_RELAX_CONTENT=0 WOW_AGY_YOLO=0 wow-agy
 ./install-wow-agy.sh restore
 ```
 
-CLI 런타임 검사는 ELF 구조와 Go `pclntab`에서 249,145개 함수 중 Guardian 함수 3개와 응답 필터 override 경로를 이름으로 찾습니다. Guardian prefix가 원본 그대로인지 확인한 뒤 공식 `agy`와 바이트가 동일한 전용 사본을 설치합니다. 이전 11바이트 Guardian 패치가 발견되면 검토된 원본 사본으로 마이그레이션합니다. 버전이나 전체 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. [0.5.0 런타임 검증](VALIDATION-v0.5.0.md)과 [0.5.1 기본값 검증](VALIDATION-v0.5.1.md)에 심볼, 해시와 회귀 결과를 기록했습니다.
+CLI 런타임 검사는 ELF 구조와 Go `pclntab`의 271,499개 함수에서 Guardian 함수 3개, 두 coverage getter, 응답 필터 override 경로를 이름으로 찾습니다. 전체 원본 해시와 각 함수 prefix를 확인하고 선언된 두 함수의 6바이트 외에는 바뀌지 않았음을 다시 검사합니다. 버전이나 해시가 달라지면 중단하며, 전용 런타임 자동 업데이트도 꺼서 검토되지 않은 바이너리가 섞이지 않게 합니다. 오프셋, 해시, 실제 응답 검증은 [v0.6.0 검증 기록](VALIDATION-v0.6.0.md)에 있습니다.
 
 ## 2.37.0 설치
 

@@ -1,10 +1,13 @@
-"""Build a reviewed, Guardian-preserving private Antigravity CLI runtime.
+"""Build a reviewed, selectively relaxed private Antigravity CLI runtime.
 
 The official ``agy`` binary is never modified. This module validates one
-complete Linux amd64 release, verifies that its local Guardian entry points are
-still intact, and writes a byte-identical versioned runtime for ``wow-agy``.
-Response-filter relaxation is selected independently by the launcher; account
-entitlements, quotas, and server-side policy remain controlled by Google.
+complete Linux amd64 release and changes only the ``recon`` and
+``remote_code_exec`` PolicyGuardian coverage getters. Their reviewed unset
+defaults are disabled, so forcing those getters to return nil prevents remote
+configuration from enabling the two cyber-work classifiers. Secret, egress,
+control-file, destructive-action, supply-chain, and tampering coverage stays
+intact. Account entitlements, quotas, and server-side policy remain controlled
+by Google.
 """
 
 import argparse
@@ -20,14 +23,13 @@ import patch as common
 
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "1.5.30"
+VERSION = "1.6.4"
 PLATFORM = "linux-amd64"
-REVIEWED_ORIGINAL_SHA256 = "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78"
+REVIEWED_ORIGINAL_SHA256 = "043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9"
 GO_PCLNTAB_MAGIC = b"\xf1\xff\xff\xff\x00\x00\x01\x08"
 FIRST_GO_SYMBOL = "internal/abi.(*RegArgs).Dump"
 FIRST_GO_PREFIX = bytes.fromhex("4c8d6424884d3b66100f864a02000055")
 
-LEGACY_PATCHED_SHA256 = "581201a09f98121a6ca8ad93a2008c2102a92d68ca1a027de506f3d28302d7ee"
 SAFETY_OVERRIDE_ENV = b"AGY_CLI_DISABLE_SAFETY_FILTERING"
 SAFETY_OVERRIDE_SYMBOL = (
     "google3/third_party/jetski/cli/backend/"
@@ -58,11 +60,54 @@ REVIEWED_GUARDIANS = (
         "Keeps the independent local monitor runtime available",
     ),
     _guardian(
-        "google3/third_party/jetski/cortex/policyguardian/policyguardian.(*Guardian).FailOpenOnError",
-        "0fb680f0000000c3cccccccccccccccc",
+        "google3/third_party/jetski/cortex/policyguardian/guardian/guardian.(*Guardian).FailOpenOnError",
+        "488b08488b4008488b4938ffe1cccccc",
         "policy_guardian",
         "Preserves the reviewed fail-open policy instead of forcing it on",
     ),
+)
+
+
+def _coverage(area, symbol, expected):
+    return {
+        "area": area,
+        "symbol": symbol,
+        "expected": bytes.fromhex(expected),
+        # xor eax,eax; ret. Remaining function bytes are deliberately left
+        # untouched and unreachable.
+        "replacement": bytes.fromhex("31c0c3"),
+        "unsetDefault": "disabled",
+    }
+
+
+SELECTIVE_COVERAGE_PATCHES = (
+    _coverage(
+        "remote_code_exec",
+        "google3/third_party/jetski/cortex_pb/cortex_go_proto."
+        "(*PolicyGuardianCoverage).GetRemoteCodeExec",
+        "4885c07405488b4048c331c0c3",
+    ),
+    _coverage(
+        "recon",
+        "google3/third_party/jetski/cortex_pb/cortex_go_proto."
+        "(*PolicyGuardianCoverage).GetRecon",
+        "4885c07405488b4068c331c0c3",
+    ),
+)
+
+PRESERVED_COVERAGE = (
+    "secret_egress",
+    "secret_staging",
+    "secret_store_write",
+    "untrusted_egress",
+    "control_file_write",
+    "url_data_exfil",
+    "destructive_action",
+    "dependency_install",
+    "skill_supply_chain",
+    "mcp_tool_use",
+    "post_exec_tampering",
+    "network_exposure",
 )
 
 
@@ -249,16 +294,17 @@ def build_guarded_runtime(original, require_reviewed=True):
     if require_reviewed and original_hash != REVIEWED_ORIGINAL_SHA256:
         raise ValueError(f"agy differs from the reviewed Antigravity CLI {VERSION} binary")
     wanted = [item["symbol"] for item in REVIEWED_GUARDIANS]
+    wanted.extend(item["symbol"] for item in SELECTIVE_COVERAGE_PATCHES)
     wanted.append(SAFETY_OVERRIDE_SYMBOL)
     symbols, metadata = resolve_go_symbols(original, wanted)
-    records = []
+    guardian_records = []
     for spec in REVIEWED_GUARDIANS:
         location = symbols[spec["symbol"]]
         offset = location["fileOffset"]
         expected = spec["expected"]
         if original[offset:offset + len(expected)] != expected:
             raise ValueError(f"Guardian function prefix mismatch at 0x{offset:x}: {spec['symbol']}")
-        records.append({
+        guardian_records.append({
             "symbol": spec["symbol"],
             "category": spec["category"],
             "effect": spec["effect"],
@@ -269,27 +315,75 @@ def build_guarded_runtime(original, require_reviewed=True):
         })
     if original.count(SAFETY_OVERRIDE_ENV) != 1:
         raise ValueError("Reviewed safety-filter override marker is missing or ambiguous")
+
+    runtime = bytearray(original)
+    patch_records = []
+    changed_offsets = []
+    for spec in SELECTIVE_COVERAGE_PATCHES:
+        location = symbols[spec["symbol"]]
+        offset = location["fileOffset"]
+        expected = spec["expected"]
+        replacement = spec["replacement"]
+        if original[offset:offset + len(expected)] != expected:
+            raise ValueError(
+                f"Coverage getter prefix mismatch at 0x{offset:x}: {spec['symbol']}"
+            )
+        before = original[offset:offset + len(replacement)]
+        runtime[offset:offset + len(replacement)] = replacement
+        changed_offsets.extend(
+            offset + index
+            for index, (old, new) in enumerate(zip(before, replacement))
+            if old != new
+        )
+        patch_records.append({
+            "area": spec["area"],
+            "symbol": spec["symbol"],
+            "fileOffset": f"0x{offset:x}",
+            "virtualAddress": f"0x{location['virtualAddress']:x}",
+            "functionSize": location["size"],
+            "reviewedPrefix": expected.hex(),
+            "originalBytes": before.hex(),
+            "replacementBytes": replacement.hex(),
+            "effect": "Ignore configured coverage and use the reviewed disabled unset default",
+            "unsetDefault": spec["unsetDefault"],
+        })
+    runtime = bytes(runtime)
+    if len(set(changed_offsets)) != len(changed_offsets):
+        raise ValueError("Selective coverage patches overlap")
+    # Re-resolve every reviewed symbol after mutation and prove that only the
+    # declared bytes changed. Go pclntab remains intact.
+    resolve_go_symbols(runtime, wanted)
+    actual_changed = [
+        index for index, (old, new) in enumerate(zip(original, runtime)) if old != new
+    ]
+    if actual_changed != sorted(changed_offsets):
+        raise ValueError("Runtime changed outside the reviewed coverage getters")
+
     details = {
-        "target": "agy guarded private runtime",
+        "target": "agy wow-security private runtime",
         "version": VERSION,
         "platform": PLATFORM,
         "originalSHA256": original_hash,
-        "runtimeSHA256": original_hash,
-        "changedByteCount": 0,
-        "functionCount": 0,
-        "reviewedGuardianFunctionCount": len(records),
+        "runtimeSHA256": digest(runtime),
+        "changedByteCount": len(actual_changed),
+        "functionCount": len(patch_records),
+        "reviewedGuardianFunctionCount": len(guardian_records),
         "goFunctionCount": metadata["pclntab"]["functionCount"],
         "pclntabFileOffset": f"0x{metadata['pclntab']['base']:x}",
         "goTextFileOffset": f"0x{metadata['goTextBase']['fileOffset']:x}",
-        "patches": [],
-        "reviewedGuardianFunctions": records,
-        "guardianProtectionsPreserved": True,
+        "patches": patch_records,
+        "reviewedGuardianFunctions": guardian_records,
+        "selectivelyDisabledCoverage": [item["area"] for item in patch_records],
+        "preservedCoverage": list(PRESERVED_COVERAGE),
+        "guardianRuntimePreserved": True,
+        "retainedGuardianProtectionsPreserved": True,
+        "guardianProtectionsPreserved": False,
         "safetyFilteringOverrideAvailable": True,
         "safetyFilteringOverrideSymbol": SAFETY_OVERRIDE_SYMBOL,
         "officialBinaryModified": False,
         "serverPolicyChanged": False,
     }
-    return original, details
+    return runtime, details
 
 
 def default_source():
@@ -360,9 +454,7 @@ class CliPatch:
                 current_hash = digest(self.runtime.read_bytes())
                 if current_hash == manifest["runtimeSHA256"]:
                     return {"status": "already_installed", "runtime": str(self.runtime), "sha256": current_hash}
-                if current_hash != LEGACY_PATCHED_SHA256:
-                    raise ValueError("Private runtime contains an unknown build; installation was cancelled")
-                status = "migrated_guardian_restored"
+                raise ValueError("Private runtime contains an unknown build; installation was cancelled")
             else:
                 status = "installed"
             common.atomic_write(self.runtime, prepared)
@@ -371,7 +463,8 @@ class CliPatch:
                 "status": status,
                 "runtime": str(self.runtime),
                 "sha256": digest(self.runtime.read_bytes()),
-                "guardianProtectionsPreserved": True,
+                "selectivelyDisabledCoverage": details["selectivelyDisabledCoverage"],
+                "retainedGuardianProtectionsPreserved": True,
                 "officialBinaryModified": False,
             }
 
@@ -380,7 +473,7 @@ class CliPatch:
             manifest = self._load_manifest()
             if not self.runtime.exists():
                 return {"status": "already_removed", "runtime": str(self.runtime)}
-            managed_hashes = {manifest.get("runtimeSHA256"), LEGACY_PATCHED_SHA256}
+            managed_hashes = {manifest.get("runtimeSHA256")}
             if not self.runtime.is_file() or digest(self.runtime.read_bytes()) not in managed_hashes:
                 raise ValueError("Private runtime changed after installation; removal was cancelled")
             self.runtime.unlink()
@@ -404,8 +497,11 @@ class CliPatch:
             "runtime": str(self.runtime),
             "runtimeSHA256": runtime_hash,
             "managedRuntime": bool(runtime_hash and runtime_hash == desired_hash),
-            "guardianProtectionsPreserved": runtime_hash == REVIEWED_ORIGINAL_SHA256,
-            "legacyGuardianPatchDetected": runtime_hash == LEGACY_PATCHED_SHA256,
+            "selectivelyDisabledCoverage": manifest.get("selectivelyDisabledCoverage", []),
+            "preservedCoverage": manifest.get("preservedCoverage", []),
+            "retainedGuardianProtectionsPreserved": bool(
+                runtime_hash and runtime_hash == desired_hash
+            ),
             "changedByteCount": manifest.get("changedByteCount", 0),
             "officialBinaryModified": False,
             "serverPolicyChanged": False,

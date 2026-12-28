@@ -14,6 +14,7 @@ commands = [
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_patch.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_unlock.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_prompt_overlay.py', '-v'],
+    [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_agent_overlay.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_binary_patch.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_cli_patch.py', '-v'],
     [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_reviewed_client.py', '-v'],
