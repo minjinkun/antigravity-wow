@@ -34,9 +34,9 @@ def digest(directory: Path) -> str:
         value.update(relative.encode("utf-8") + b"\0")
         value.update(path.read_bytes())
     extras = sorted(
-        str(path.relative_to(directory))
+        path.relative_to(directory).as_posix()
         for path in directory.rglob("*")
-        if path.is_file() and str(path.relative_to(directory)) not in FILES
+        if path.is_file() and path.relative_to(directory).as_posix() not in FILES
     )
     if extras:
         raise PluginError(f"unexpected files in managed plugin: {', '.join(extras)}")

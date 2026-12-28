@@ -3,7 +3,7 @@ Set-StrictMode -Version Latest
 
 if ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE') -ne 'AMD64' -and
     [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITEW6432') -ne 'AMD64') {
-    throw '현재 WOW Windows 런타임은 Windows x64만 검증했습니다.'
+    throw 'The reviewed WOW Windows runtime supports Windows x64 only.'
 }
 
 function Find-Python {
@@ -26,13 +26,13 @@ $python = Find-Python
 if (-not $python) {
     $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
     if (-not $winget) {
-        throw 'Python 3.10+가 없고 winget도 없습니다. Python을 설치한 뒤 다시 실행하세요.'
+        throw 'Python 3.10+ and winget are unavailable. Install Python and retry.'
     }
     & $winget.Source install -e --id Python.Python.3.12 --scope user `
         --accept-package-agreements --accept-source-agreements --silent
-    if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 설치에 실패했습니다.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 installation failed.' }
     $python = Find-Python
-    if (-not $python) { throw 'Python 설치 후 실행 파일을 찾지 못했습니다. 새 PowerShell에서 다시 실행하세요.' }
+    if (-not $python) { throw 'Python was installed but not found. Open a new PowerShell and retry.' }
 }
 
 $agy = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
@@ -41,13 +41,13 @@ if (-not (Test-Path -LiteralPath $agy -PathType Leaf)) {
     try {
         Invoke-WebRequest 'https://antigravity.google/cli/install.ps1' -OutFile $officialInstaller
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $officialInstaller
-        if ($LASTEXITCODE -ne 0) { throw '공식 Antigravity CLI 설치에 실패했습니다.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Official Antigravity CLI installation failed.' }
     } finally {
         Remove-Item -LiteralPath $officialInstaller -Force -ErrorAction SilentlyContinue
     }
 }
 if (-not (Test-Path -LiteralPath $agy -PathType Leaf)) {
-    throw "공식 agy.exe를 찾지 못했습니다: $agy"
+    throw "Official agy.exe was not found: $agy"
 }
 
 $base = Join-Path $env:LOCALAPPDATA 'AntigravityWOW'
@@ -62,12 +62,12 @@ try {
     Invoke-WebRequest "https://github.com/minjinkun/antigravity-wow/archive/refs/tags/$revision.zip" -OutFile $archive
     Expand-Archive -LiteralPath $archive -DestinationPath $expanded -Force
     $archiveRoot = Get-ChildItem -LiteralPath $expanded -Directory | Select-Object -First 1
-    if (-not $archiveRoot) { throw '다운로드한 WOW 저장소의 구조가 올바르지 않습니다.' }
+    if (-not $archiveRoot) { throw 'The downloaded WOW source archive is invalid.' }
     New-Item -ItemType Directory -Path $source -Force | Out-Null
     Copy-Item -Path (Join-Path $archiveRoot.FullName '*') -Destination $source -Recurse -Force
     & (Join-Path $source 'install-wow-agy-windows.ps1') -Action install `
         -Python $python -Agy $agy -StateRoot $state
-    if ($LASTEXITCODE -ne 0) { throw 'WOW Windows 설치가 실패했습니다.' }
+    if ($LASTEXITCODE -ne 0) { throw 'WOW Windows installation failed.' }
 } finally {
     Remove-Item -LiteralPath $temporary -Recurse -Force -ErrorAction SilentlyContinue
 }
