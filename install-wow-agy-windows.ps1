@@ -57,8 +57,15 @@ $arguments = @(
     '--local-app-data', $env:LOCALAPPDATA,
     '--state-root', $StateRoot
 )
-& $Python @arguments
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$output = (& $Python @arguments 2>&1 | Out-String)
+if ($output) { Write-Output $output.TrimEnd() }
+if ($LASTEXITCODE -ne 0) {
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $message = $output.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+        Write-Output "::error file=install-wow-agy-windows.ps1,title=Windows installer failed::$message"
+    }
+    throw "windows_install.py failed with exit code $LASTEXITCODE"
+}
 
 if ($Action -eq 'install') {
     Write-Host 'Installation complete. Open a new PowerShell or CMD and run wow-agy.'
