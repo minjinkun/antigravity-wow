@@ -10,6 +10,7 @@ Antigravity WOW는 Google Antigravity의 검토된 특정 빌드에만 적용되
 - Windows 네이티브 패치: 원본을 백업한 뒤 같은 세 Guardian 경로를 조정하며, 상태 확인과 바이트 단위 복원을 지원합니다.
 - 한국어 UI: Windows 앱의 메뉴, 버튼, 권한 설명과 오류 안내를 번역합니다. 대화 본문·코드·터미널·입력값·외부 웹 페이지는 번역하지 않습니다.
 - 보안 규칙: Antigravity의 기본 에이전트와 시스템 프롬프트는 유지하고, 구체적 분석·검증·로컬 데이터 보호 지침만 짧게 추가합니다.
+- 사용자 메모리: `~/.gemini/GEMINI.md`에 학생 배경, 사이버보안 연구 진로, 리버싱·게임보안 학습 목표와 기술 설명 선호를 전역 개인 컨텍스트로 추가합니다.
 
 이 저장소는 `kimyoohan/antigravity-korean-ui`에서 시작했습니다. 한국어 UI는 고정 문구 3,352개와 동적 문구 368개 유형을 사용합니다. [r3 검증 기록](VALIDATION-r3.md), [한국어 UI 검증 기록](VALIDATION-native-context-20261129.md), [출처와 라이선스](NOTICE.md)에서 변경 범위와 출처를 확인할 수 있습니다.
 
@@ -23,7 +24,9 @@ wow-agy login
 wow-agy
 ```
 
-`wow-agy`는 Antigravity의 일반 주 에이전트를 그대로 사용하면서 기본 모델 `gemini-4-neon-high`, 짧은 보안 엔지니어링 규칙, 응답 콘텐츠 필터 완화, `--dangerously-skip-permissions`를 적용합니다. 0.6.0이 잠시 사용했던 `excludeDefaultComponents: true` 커스텀 주 에이전트는 설치 과정에서 제거됩니다. 별도 환경변수 없이 `wow-agy`만 실행하면 됩니다.
+`wow-agy`는 Antigravity의 일반 주 에이전트를 그대로 사용하면서 기본 모델 `gemini-4-neon-high`, 짧은 보안 엔지니어링 규칙, 사용자 메모리, 응답 콘텐츠 필터 완화, `--dangerously-skip-permissions`를 적용합니다. 0.6.0이 잠시 사용했던 `excludeDefaultComponents: true` 커스텀 주 에이전트는 설치 과정에서 제거됩니다. 별도 환경변수 없이 `wow-agy`만 실행하면 됩니다.
+
+개인 서사는 Antigravity가 모든 프로젝트에서 읽는 `~/.gemini/GEMINI.md`에 관리 구간으로 설치됩니다. 이 경로는 사용자 전역 컨텍스트이므로 `wow-agy`뿐 아니라 같은 홈을 사용하는 공식 `agy`와 Antigravity App에서도 읽힙니다. 기존 파일이 있으면 `.memory-overlay-state/`에 원본을 보관하며, 제거할 때 바이트 단위로 복원합니다. 설치 후 사용자가 파일을 수정했다면 덮어쓰거나 복원하지 않고 중단합니다. 본문은 [memory/user-profile.md](memory/user-profile.md)에서 확인할 수 있습니다.
 
 전용 런타임은 PolicyGuardian 전체를 끄지 않습니다. 정확히 두 coverage getter만 `nil`을 반환하도록 6바이트를 바꿔, 검토된 비활성 기본값을 사용하게 합니다.
 
@@ -94,7 +97,7 @@ restore-ko-turbo.bat
 
 `app.asar`에서는 `dist/menu.js`, `dist/preload.js`, `dist/updater.js`만 바뀝니다. r2에 들어갔던 브라우저·IdP·결제·Safe Browsing·업로드·다운로드·cross-site credential·network redaction 패치는 포함하지 않습니다.
 
-프롬프트 오버레이는 Antigravity의 전역 규칙 기능을 사용합니다. 전역 규칙은 기본 시스템 프롬프트를 대체하지 않고 누적됩니다. 설치되는 본문은 [prompts/security.md](prompts/security.md)에서 확인할 수 있습니다. 규칙 로드 방식은 [Google Antigravity Rules 문서](https://antigravity.google/docs/rules/)와 [Prompting and instructions 문서](https://antigravity.google/docs/learn/prompting)에 설명돼 있습니다.
+프롬프트 오버레이와 사용자 메모리는 Antigravity의 전역 규칙 기능을 사용합니다. 전역 규칙은 기본 시스템 프롬프트를 대체하지 않고 누적됩니다. 설치되는 보안 규칙은 [prompts/security.md](prompts/security.md), 개인 서사는 [memory/user-profile.md](memory/user-profile.md)에서 확인할 수 있습니다. 규칙 로드 방식은 [Google Antigravity Rules 문서](https://antigravity.google/docs/rules/)와 [Prompting and instructions 문서](https://antigravity.google/docs/learn/prompting)에 설명돼 있습니다.
 
 다음 경계는 유지합니다.
 

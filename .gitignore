@@ -4,6 +4,7 @@
 .unlock-state/
 .prompt-overlay-state/
 .agent-overlay-state/
+.memory-overlay-state/
 .test-work/
 .release-work/
 .auto-state/
