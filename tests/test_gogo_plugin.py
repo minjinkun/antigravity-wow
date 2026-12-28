@@ -62,12 +62,15 @@ class GogoPluginTests(unittest.TestCase):
         return json.loads(result.stdout)
 
     def goal(self):
-        with sqlite3.connect(self.state) as connection:
+        connection = sqlite3.connect(self.state)
+        try:
             connection.row_factory = sqlite3.Row
             row = connection.execute(
                 "SELECT * FROM goals WHERE conversation_id = ?", (self.conversation_id,)
             ).fetchone()
             return dict(row) if row is not None else None
+        finally:
+            connection.close()
 
     def start(self, objective="finish the fixture", budget=None):
         command = f"/gogo {objective}"

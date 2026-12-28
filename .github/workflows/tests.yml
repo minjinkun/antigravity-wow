@@ -66,7 +66,8 @@ jobs:
           foreach ($script in @('bootstrap-wow-agy-windows.ps1', 'install-wow-agy-windows.ps1')) {
             $tokens = $null
             $errors = $null
-            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors)
+            $scriptPath = (Resolve-Path $script).Path
+            [void][System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$errors)
             foreach ($error in $errors) {
               $line = $error.Extent.StartLineNumber
               $message = $error.Message.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
