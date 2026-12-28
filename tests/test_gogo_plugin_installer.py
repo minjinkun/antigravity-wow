@@ -52,7 +52,7 @@ class GogoPluginInstallerTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def run_installer(self, action, check=True):
-        return subprocess.run(
+        result = subprocess.run(
             [
                 sys.executable,
                 str(ROOT / "gogo_plugin.py"),
@@ -67,10 +67,13 @@ class GogoPluginInstallerTests(unittest.TestCase):
                 str(self.state),
             ],
             env=self.environment,
-            check=check,
+            check=False,
             text=True,
             capture_output=True,
         )
+        if check and result.returncode:
+            self.fail(result.stdout + result.stderr)
+        return result
 
     def test_install_upgrade_status_and_restore(self):
         self.run_installer("install")

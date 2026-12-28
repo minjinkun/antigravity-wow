@@ -68,9 +68,9 @@ jobs:
             $errors = $null
             $scriptPath = (Resolve-Path $script).Path
             [void][System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$errors)
-            foreach ($error in $errors) {
-              $line = $error.Extent.StartLineNumber
-              $message = $error.Message.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            foreach ($parseError in $errors) {
+              $line = $parseError.Extent.StartLineNumber
+              $message = $parseError.Message.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
               Write-Output "::error file=$script,line=$line,title=PowerShell parse error::$message"
             }
             $parseErrors += $errors
